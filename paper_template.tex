@@ -79,7 +79,7 @@ Despite these gains in generalization, VLM agents remain too slow for many routi
 
 We introduce EVA, a vision-language agent that combines depth-based 3D grounding with sparse action planning. Our system design is inspired by how humans use vision to guide everyday reaching and manipulation: to pick up a cup, a person estimates where the cup is and how the hand should approach it, then moves the arm toward the target while making local adjustments along the way. EVA adopts this separation between high-level pose specification and low-level motion execution. Given a 2D image and a task instruction, the VLM identifies task-relevant points or object regions. Geometric tools then combine these 2D annotations with depth measured by a depth camera or estimated from images to recover the metric 3D positions and local geometry of those regions in the robot's coordinate frame. Using these 3D measurements, the VLM plans a sparse action sequence consisting of an ordered set of target end-effector poses, such as approach, grasp, and lift poses. The robot controller executes this sparse action sequence as a single unit using inverse kinematics and local feedback, and then returns the execution outcome to the agent. Because the agent acquires the required metric 3D geometry before the robot moves, a single planning round can specify multiple motions, substantially reducing the time the robot spends waiting for VLM calls.
 
-This division of labor reduces the burden on the VLM while preserving its zero-shot generalization. Rather than forcing the VLM to regress 3D coordinates directly, EVA keeps visual reasoning within the 2D image space where VLMs are trained and delegates 3D reconstruction to geometric tools. At the same time, delegating continuous motion between target poses to the robot controller amortizes VLM inference latency across multiple motions per planning round, allowing the robot to move continuously instead of pausing after every short step. In simulation, EVA achieves a zero-shot success rate of \rule{1cm}{0.4pt}\% on LIBERO. On a physical robot, EVA completes the evaluated manipulation tasks in \rule{1cm}{0.4pt} of the execution time required by a stepwise VLM agent.
+This division of labor reduces the burden on the VLM while preserving its zero-shot generalization. Rather than forcing the VLM to regress 3D coordinates directly, EVA keeps visual reasoning within the 2D image space where VLMs are trained and delegates 3D reconstruction to geometric tools. At the same time, delegating continuous motion between target poses to the robot controller amortizes VLM inference latency across multiple motions per planning round, allowing the robot to move continuously instead of pausing after every short step. In simulation, EVA achieves a zero-shot success rate of \rule{1cm}{0.4pt}\% on LIBERO. On a physical robot, EVA executes multi-stage tabletop tasks and revises its plan when a motion fails.
 
 Our contributions are as follows:
 \begin{itemize}
@@ -267,6 +267,27 @@ Figure~\ref{fig:ablation} compares execution modes and depth sources. Table~\ref
         \bottomrule
     \end{tabular*}
 \end{table}
+
+\subsection{Real-Robot Experiments}
+\label{sec:real-experiments}
+
+\paragraph{Drawer manipulation and recovery} Figure~\ref{fig:real-case-study} shows EVA opening a drawer, placing an ear of corn inside, and closing it. The VLM requests measurements of the handle and drawer front, then uses the handle midpoint for the grasp and the front-face normal for the pull. After opening the drawer, it estimates that the corn is longer than the front-to-back opening and turns it to lie across the drawer. When the first closing approach fails to reach its target, EVA uses the execution log to plan a new approach from above and pushes below the handle with the gripper closed. The operator confirms that the drawer is closed with the corn inside.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{Figures/EVA_case_study.pdf}
+    \caption{\textbf{Drawer manipulation and recovery on the real robot.} Numbered marks project the planned 3D targets onto the initial side view. Execution frames and excerpts from the model output and controller log show how EVA opens the drawer, loads the corn, and revises the closing motion after an aborted approach. The release frame uses the wrist camera.}
+    \label{fig:real-case-study}
+\end{figure*}
+
+\paragraph{Bowl stacking and cup hanging} Figure~\ref{fig:real-side-view} shows two additional rollouts from the fixed camera. EVA places the red bowl on the purple bowl and then adds the blue bowl. In the second rollout, it lifts the cup, slides its handle onto a peg, and releases it. The numbered stops and subsequent frames show the order of the planned motions and their outcomes.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{Figures/EVA_real_side.pdf}
+    \caption{\textbf{Side-view execution of bowl stacking (top) and cup hanging (bottom).} Each row starts with the numbered stops from the execution log overlaid on the initial view, followed by camera frames in temporal order.}
+    \label{fig:real-side-view}
+\end{figure*}
 
 \section{Conclusion} 
 \label{sec:conclusion}
