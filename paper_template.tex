@@ -229,24 +229,32 @@ Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava on episode pairs th
 \end{table}
 
 \subsection{Ablation Study}
-Table~\ref{tab:ablation} reports task success for the execution and depth ablations. Sparse execution succeeds in 82 of 100 episodes, compared with 69 for stepwise execution. Replacing simulator ground-truth depth with FoundationStereo depth yields 82 successes out of 100, compared with 83 using ground-truth depth.
+Table~\ref{tab:ablation} reports success rates and runtime for the execution and depth ablations. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average.
 
 \begin{table}[t]
     \centering
     \small
-    \caption{\textbf{Ablations of execution mode and depth source.} Each setting is evaluated on 100 episodes.}
+    \caption{\textbf{Ablations of execution mode and depth source.} Each setting uses 50 Spatial and 50 Goal episodes. Calls and times are means per episode. The baseline in each panel is listed first.}
     \label{tab:ablation}
-    \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lr@{}}
+    \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
         \toprule
-        Setting & Successful episodes \\
+        \textbf{Execution mode} & Sparse & Stepwise \\
         \midrule
-        \multicolumn{2}{@{}l}{\textit{Execution mode}} \\
-        Sparse (baseline) & 82/100 \\
-        Stepwise & 69/100 \\
+        Total successes & 82/100 & 69/100 \\
+        Spatial successes & 40/50 & 33/50 \\
+        Goal successes & 42/50 & 36/50 \\
+        VLM calls & 4.2 & 10.2 \\
+        VLM waiting time (s) & 120 & 254 \\
+        Wall-clock time (s) & 188 & 338 \\
         \midrule
-        \multicolumn{2}{@{}l}{\textit{Depth source}} \\
-        Ground-truth depth (baseline) & 83/100 \\
-        FoundationStereo depth & 82/100 \\
+        \textbf{Depth source} & GT depth & FoundationStereo \\
+        \midrule
+        Total successes & 83/100 & 82/100 \\
+        Spatial successes & 40/50 & 40/50 \\
+        Goal successes & 43/50 & 42/50 \\
+        VLM calls & 4.18 & 4.85 \\
+        Wall-clock time (s) & 188 & 211 \\
+        Stereo estimation time (s) & -- & 1.4 \\
         \bottomrule
     \end{tabular*}
 \end{table}
