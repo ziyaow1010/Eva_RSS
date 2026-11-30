@@ -174,12 +174,12 @@ Table~\ref{tab:libero-perturbations} reports zero-shot transfer to perturbed tas
 \end{table*}
 
 \subsection{Comparison with VLM Agents}
-Table~\ref{tab:libero-pro} compares EVA with Guava and CaP-Agent0 on LIBERO-PRO~\cite{zhou2025liberopro}. Our full evaluation uses 50 initial states per task and counts success when the goal is reached within the suite's control-step budget. For the matched comparison, we fix the initial states, control-step budgets, and success criteria and compare within each shared backbone.
+Table~\ref{tab:libero-pro} compares EVA with Guava and CaP-Agent0 on LIBERO-PRO~\cite{zhou2025liberopro}. The matched protocol uses 50 initial states per task across six suite--perturbation combinations (3,000 episodes per configuration). For each shared backbone, we use identical initial states, suite-specific control-step budgets, and success criteria.
 
 \begin{table*}[t]
     \centering
     \small
-    \caption{\textbf{VLM agents on LIBERO-PRO.} Success rates (\%). O, G, and S denote Object, Goal, and Spatial. Published rows use the source papers' protocols. Full denotes the completed EVA evaluation with 50 trials per task. Matched denotes a shared evaluation protocol. Backbone-specific open-weight configurations may differ by agent. A dash indicates a pending result.}
+    \caption{\textbf{VLM agents on LIBERO-PRO.} Success rates (\%). O, G, and S denote Object, Goal, and Spatial. Published rows use the source papers' protocols. Matched rows use the shared evaluation protocol with 50 trials per task. Backbone-specific open-weight configurations may differ by agent. A dash indicates a pending result.}
     \label{tab:libero-pro}
     \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrrrrrr@{}}
         \toprule
@@ -199,7 +199,7 @@ Table~\ref{tab:libero-pro} compares EVA with Guava and CaP-Agent0 on LIBERO-PRO~
         \midrule
         \textbf{EVA} & Open-weight VLM & Planned & -- & -- & -- & -- & -- & -- & -- & -- \\
         & GPT-5.4 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
-        & Opus 5.5 & Full & 91.6 & 71.4 & 72.6 & 78.5 & 98.2 & 80.0 & 85.4 & 87.9 \\
+        & Opus 5.5 & Matched & 91.6 & 71.4 & 72.6 & 78.5 & 98.2 & 80.0 & 85.4 & 87.9 \\
         \bottomrule
     \end{tabular*}
 \end{table*}
