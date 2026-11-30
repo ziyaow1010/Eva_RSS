@@ -229,46 +229,27 @@ Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava on episode pairs th
 \end{table}
 
 \subsection{Ablation Study}
-Table~\ref{tab:ablation} tests the depth source and execution mode in separate paired experiments. For the depth ablation, we use Qwen3.5-9B on LIBERO-90 and replace simulator depth with depth estimated from rendered stereo RGB using FoundationStereo. We compare the two depth sources both with and without point-cloud filtering and SAM target masks, holding these components fixed within each pair. Stereo depth achieves similar success to simulator depth on the evaluated scenes and held-out tasks.
+Table~\ref{tab:ablation} reports task success for the execution and depth ablations. Sparse execution succeeds in 82 of 100 episodes, compared with 69 for stepwise execution. Replacing simulator ground-truth depth with FoundationStereo depth yields 82 successes out of 100, compared with 83 using ground-truth depth.
 
-For the execution ablation, we use Opus on the same 100 position-perturbed LIBERO-PRO instances from Spatial and Goal, with 10 tasks and five initial states per suite. Both modes use the same RGB-D input, waypoint representation, controller, and control-step budget. Sparse execution runs each waypoint sequence until completion or abort. Stepwise execution re-observes and replans after each waypoint. Sparse execution reduces mean VLM calls from 10.5 to 4.8 and mean episode time from 350 to 218 seconds, with similar success rates (67\% and 65\%).
-
-\begin{table*}[t]
+\begin{table}[t]
     \centering
     \small
-    \caption{\textbf{Ablations of depth and execution.} Runs are paired within each comparison. Success rates are percentages. Timing and VLM calls are averaged over all episodes in the execution comparison.}
+    \caption{\textbf{Ablations of execution mode and depth source.} Each setting is evaluated on 100 episodes.}
     \label{tab:ablation}
-    \begin{minipage}[t]{0.54\textwidth}
-        \centering
-        \textbf{(a) Depth source on LIBERO-90}\par\smallskip
-        \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
-            \toprule
-            Depth input & \shortstack{New scenes\\($n=280$)} & \shortstack{Held-out tasks\\($n=200$)} \\
-            \midrule
-            Simulator depth & 60.7 & -- \\
-            Stereo depth & 62.9 & -- \\
-            \addlinespace[2pt]
-            \multicolumn{3}{@{}l}{\textit{With point-cloud filtering and SAM target masks}} \\
-            Simulator depth & 69.6 & 77.5 \\
-            Stereo depth & 66.4 & 78.0 \\
-            \bottomrule
-        \end{tabular*}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.42\textwidth}
-        \centering
-        \textbf{(b) Execution mode on LIBERO-PRO}\par\smallskip
-        \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
-            \toprule
-            Metric ($n=100$ per mode) & Sparse & Stepwise \\
-            \midrule
-            Success (\%) & 67.0 & 65.0 \\
-            VLM calls per episode & 4.8 & 10.5 \\
-            VLM waiting time (s) & 145 & 264 \\
-            Episode wall time (s) & 218 & 350 \\
-            \bottomrule
-        \end{tabular*}
-    \end{minipage}
-\end{table*}
+    \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lr@{}}
+        \toprule
+        Setting & Successful episodes \\
+        \midrule
+        \multicolumn{2}{@{}l}{\textit{Execution mode}} \\
+        Sparse (baseline) & 82/100 \\
+        Stepwise & 69/100 \\
+        \midrule
+        \multicolumn{2}{@{}l}{\textit{Depth source}} \\
+        Ground-truth depth (baseline) & 83/100 \\
+        FoundationStereo depth & 82/100 \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
 
 \section{Conclusion} 
 \label{sec:conclusion}
