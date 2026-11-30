@@ -96,7 +96,7 @@ EVA takes a language instruction and an RGB-D observation and produces a sparse 
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth,trim=47bp 160bp 47bp 213bp,clip]{Figures/EVA_Overview.pdf}
+    \scalebox{1}[0.9]{\includegraphics[width=\textwidth,trim=47bp 160bp 47bp 213bp,clip]{Figures/EVA_Overview.pdf}}
     \caption{One planning round of EVA. Given the instruction to place a mug on a saucer, EVA grounds task-relevant points and regions in 3D. The VLM uses the measured geometry to plan how to approach, grasp, lift, and place the mug. The robot controller executes the resulting sequence and returns feedback for the next round.}
     \label{fig:eva-overview}
 \end{figure*}
