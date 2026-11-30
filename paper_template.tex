@@ -142,27 +142,8 @@ The controller moves the end effector through the waypoints in order and applies
 \section{Experiments}
 \label{sec:exp}
 
-\subsection{Comparison with Foundation Policies}
-Table~\ref{tab:libero-foundation} evaluates full-task success on standard LIBERO. For this zero-shot comparison, VLA and WAM checkpoints must be evaluated without LIBERO training or fine-tuning. EVA uses no LIBERO demonstrations and keeps its VLM weights fixed. EVA also reaches 77.4\% success on a stratified subset of 2,016 LIBERO-Plus episodes.
-
-\begin{table*}[t]
-    \centering
-    \small
-    \caption{\textbf{Zero-shot evaluation on standard LIBERO.} Success rates (\%) use the original task instructions and success criteria. EVA uses 500 episodes per suite. The public Praxis-1-DROID Spatial evaluation uses the 500 standard initial states and a 220-step budget. $^{\dagger}$The public OpenVLA Object reproduction uses 250 episodes and a 300-step budget. Dashes indicate unavailable results.}
-    \label{tab:libero-foundation}
-    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
-        \toprule
-        Checkpoint & Type & Spatial & Object & Goal & Long & Mean \\
-        \midrule
-        OpenVLA-7B (base)~\cite{kim2024openvla,juttu2026openvlaeval} & VLA & -- & 0.0$^{\dagger}$ & -- & -- & -- \\
-        $\pi_{0.5}$-DROID~\cite{pi2025pi05} & VLA & -- & -- & -- & -- & -- \\
-        DreamZero-DROID~\cite{ye2026dreamzero} & WAM & -- & -- & -- & -- & -- \\
-        Praxis-1-DROID~\cite{nvidia2026praxiseval} & WAM & 0.0 & -- & -- & -- & -- \\
-        \midrule
-        \textbf{EVA} & VLM agent & 93.0 & 96.2 & 83.8 & 86.0 & 89.7 \\
-        \bottomrule
-    \end{tabular*}
-\end{table*}
+\subsection{LIBERO Success Rates}
+EVA completes 89.7\% of 2,000 standard LIBERO episodes, with success rates of 93.0\%, 96.2\%, 83.8\%, and 86.0\% on Spatial, Object, Goal, and Long, respectively. EVA uses no LIBERO demonstrations and keeps its VLM weights fixed. On a stratified subset of 2,016 LIBERO-Plus episodes, EVA achieves 77.4\% success.
 
 \subsection{Comparison with VLM Agents}
 Table~\ref{tab:libero-pro} compares EVA with Guava and CaP-Agent0 on LIBERO-PRO~\cite{zhou2025liberopro}. Our full evaluation uses 50 initial states per task and counts success when the goal is reached within the suite's control-step budget. For the matched comparison, we fix the initial states, control-step budgets, and success criteria and compare within each shared backbone.
