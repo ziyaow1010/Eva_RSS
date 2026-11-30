@@ -142,35 +142,89 @@ The controller moves the end effector through the waypoints in order and applies
 \section{Experiments}
 \label{sec:exp}
 
-% Requires \usepackage{booktabs}
+\subsection{Comparison with Foundation Policies}
+Table~\ref{tab:libero-foundation} reports full-task LIBERO success and zero-shot transfer to LIBERO-Plus. EVA uses no LIBERO demonstrations or VLM fine-tuning.
+
 \begin{table*}[t]
     \centering
     \small
-    \caption{\textbf{Success rates on LIBERO-PRO.} We evaluate position and task perturbations across the Object, Goal, and Spatial suites. EVA uses 50 trials per task. Guava and CaP-Agent0 results are taken from the published comparison. All values are percentages.}
-    \label{tab:libero-pro}
-    \begin{tabular}{@{}lcccccc@{}}
+    \caption{\textbf{Foundation policies on LIBERO and LIBERO-Plus.} Success rates (\%). Published VLA and WAM checkpoints use standard LIBERO data and transfer to LIBERO-Plus without training on its perturbations~\cite{liu2026oawam}. EVA uses 500 episodes per standard suite and a stratified subset of 2,016 LIBERO-Plus episodes. The subset differs from the published full-benchmark evaluations.}
+    \label{tab:libero-foundation}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
         \toprule
-        & \multicolumn{2}{c}{Guava}
-        & \multicolumn{1}{c}{CaP-X}
-        & \multicolumn{3}{c}{EVA (Ours)} \\
-        \cmidrule(lr){2-3} \cmidrule(lr){4-4} \cmidrule(l){5-7}
-        Suite & GPT-5.4 & Guava-4B & CaP-Agent0
-              & GPT-5.4 & Claude Opus & Open-source VLM \\
+        & & \multicolumn{5}{c}{Standard LIBERO} & LIBERO-Plus \\
+        \cmidrule(lr){3-7}\cmidrule(l){8-8}
+        Method & Type & Spatial & Object & Goal & Long & Mean & Zero-shot mean \\
         \midrule
-        \multicolumn{7}{@{}l}{\textit{Position perturbations}} \\
-        Object        & 61 & 60 & 22 & & 91.6 & \\
-        Goal          & 44 & 39 & 26 & & 71.4 & \\
-        Spatial       & 29 & 25 & 12 & & 72.6 & \\
-        \textbf{Mean} & 45 & 41 & 20 & & 78.5 & \\
+        OpenVLA-OFT~\cite{kim2025oft} & VLA & 97.6 & 98.4 & 97.9 & 94.5 & 97.1 & 69.6 \\
+        $\pi_{0.5}$~\cite{pi2025pi05} & VLA & 98.8 & 98.2 & 98.0 & 92.4 & 96.9 & 85.7 \\
+        \addlinespace[2pt]
+        Fast-WAM~\cite{yuan2026fastwam} & WAM & 98.2 & 100.0 & 97.0 & 95.2 & 97.6 & 51.5 \\
+        Cosmos Policy~\cite{kim2026cosmospolicy} & WAM & 98.1 & 100.0 & 98.2 & 97.6 & 98.5 & 82.2 \\
+        LingBot-VA~\cite{li2026lingbotva} & WAM & 98.5 & 99.6 & 97.2 & 98.5 & 98.5 & 69.5 \\
+        OA-WAM~\cite{liu2026oawam} & WAM & 99.0 & 99.9 & 98.8 & 98.4 & 99.0 & 90.5 \\
         \midrule
-        \multicolumn{7}{@{}l}{\textit{Task perturbations}} \\
-        Object        & 57 & 60 & 18 & & 98.2 & \\
-        Goal          & 47 & 38 & 17 & & 80.0 & \\
-        Spatial       & 26 & 26 & 14 & & 85.4 & \\
-        \textbf{Mean} & 44 & 41 & 16 & & 87.9 & \\
+        \textbf{EVA} & VLM agent & 93.0 & 96.2 & 83.8 & 86.0 & 89.7 & 77.4 \\
         \bottomrule
-    \end{tabular}
+    \end{tabular*}
 \end{table*}
+
+\subsection{Comparison with VLM Agents}
+Table~\ref{tab:libero-pro} compares EVA with Guava and CaP-Agent0 on LIBERO-PRO~\cite{zhou2025liberopro}. Our full evaluation uses 50 initial states per task and counts success when the goal is reached within the suite's control-step budget. For the matched comparison, we fix the initial states, control-step budgets, and success criteria and compare within each shared backbone.
+
+\begin{table*}[t]
+    \centering
+    \small
+    \caption{\textbf{VLM agents on LIBERO-PRO.} Success rates (\%). O, G, and S denote Object, Goal, and Spatial. Published rows use the source papers' protocols. Full denotes the completed EVA evaluation with 50 trials per task. Matched denotes a shared evaluation protocol. Backbone-specific open-weight configurations may differ by agent. A dash indicates a pending result.}
+    \label{tab:libero-pro}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrrrrrr@{}}
+        \toprule
+        & & & \multicolumn{4}{c}{Position perturbations} & \multicolumn{4}{c}{Task perturbations} \\
+        \cmidrule(lr){4-7}\cmidrule(l){8-11}
+        Agent & Backbone & Evaluation & O & G & S & Mean & O & G & S & Mean \\
+        \midrule
+        Guava~\cite{liu2026guava} & Guava-4B & Published & 60.0 & 39.0 & 25.0 & 41.0 & 60.0 & 38.0 & 26.0 & 41.0 \\
+        & GPT-5.4 & Published & 61.0 & 44.0 & 29.0 & 45.0 & 57.0 & 47.0 & 26.0 & 44.0 \\
+        & GPT-5.4 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
+        & Opus 5.5 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
+        \midrule
+        CaP-Agent0~\cite{fu2026capx} & Open-weight VLM & Planned & -- & -- & -- & -- & -- & -- & -- & -- \\
+        & GPT-5.4 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
+        & Opus 5.5 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
+        & Original setup & Published & 21.8 & 25.6 & 11.8 & 19.7 & 18.2 & 16.8 & 14.0 & 16.3 \\
+        \midrule
+        \textbf{EVA} & Open-weight VLM & Planned & -- & -- & -- & -- & -- & -- & -- & -- \\
+        & GPT-5.4 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
+        & Opus 5.5 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
+        & Claude Opus & Full & 91.6 & 71.4 & 72.6 & 78.5 & 98.2 & 80.0 & 85.4 & 87.9 \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}
+
+\subsection{Efficiency on LIBERO-PRO}
+Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava on episode pairs that both complete with the same VLM. Time to success includes model requests, perception, and execution up to the first step at which the goal is reached. Table~\ref{tab:libero-pro} reports success rates separately.
+
+\begin{table}[t]
+    \centering
+    \small
+    \caption{\textbf{Efficiency on matched LIBERO-PRO episodes.} Each metric is averaged over the same successful pairs. A dash indicates a pending measurement.}
+    \label{tab:libero-pro-efficiency}
+    \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+        \toprule
+        Metric & Guava & EVA \\
+        \midrule
+        Time to success (s) $\downarrow$ & -- & -- \\
+        VLM request time (s) $\downarrow$ & -- & -- \\
+        Control steps $\downarrow$ & -- & -- \\
+        VLM calls $\downarrow$ & -- & -- \\
+        Output tokens & -- & -- \\
+        \midrule
+        Speedup (Guava/EVA) & \multicolumn{2}{c}{--} \\
+        \bottomrule
+    \end{tabular*}
+    % Report the number of successful pairs and the timing ratio once aggregation is complete.
+\end{table}
+
 \section{Conclusion} 
 \label{sec:conclusion}
 
