@@ -148,15 +148,16 @@ Table~\ref{tab:libero-foundation} evaluates full-task success on standard LIBERO
 \begin{table*}[t]
     \centering
     \small
-    \caption{\textbf{Zero-shot evaluation on standard LIBERO.} Success rates (\%) use the original task instructions and success criteria. EVA uses 500 episodes per suite. Dashes indicate that a result for the listed checkpoint under this protocol is unavailable.}
+    \caption{\textbf{Zero-shot evaluation on standard LIBERO.} Success rates (\%) use the original task instructions and success criteria. EVA uses 500 episodes per suite. The public Praxis-1-DROID Spatial evaluation uses the 500 standard initial states and a 220-step budget. $^{\dagger}$The public OpenVLA Object reproduction uses 250 episodes and a 300-step budget. Dashes indicate unavailable results.}
     \label{tab:libero-foundation}
     \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
         \toprule
         Checkpoint & Type & Spatial & Object & Goal & Long & Mean \\
         \midrule
-        OpenVLA-7B (base)~\cite{kim2024openvla} & VLA & -- & -- & -- & -- & -- \\
+        OpenVLA-7B (base)~\cite{kim2024openvla,juttu2026openvlaeval} & VLA & -- & 0.0$^{\dagger}$ & -- & -- & -- \\
         $\pi_{0.5}$-DROID~\cite{pi2025pi05} & VLA & -- & -- & -- & -- & -- \\
         DreamZero-DROID~\cite{ye2026dreamzero} & WAM & -- & -- & -- & -- & -- \\
+        Praxis-1-DROID~\cite{nvidia2026praxiseval} & WAM & 0.0 & -- & -- & -- & -- \\
         \midrule
         \textbf{EVA} & VLM agent & 93.0 & 96.2 & 83.8 & 86.0 & 89.7 \\
         \bottomrule
