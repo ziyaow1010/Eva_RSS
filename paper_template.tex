@@ -174,7 +174,7 @@ Table~\ref{tab:libero-perturbations} reports zero-shot transfer to perturbed tas
 \end{table*}
 
 \subsection{Comparison with VLM Agents}
-Table~\ref{tab:libero-pro} compares EVA with Guava and CaP-Agent0 on LIBERO-PRO~\cite{zhou2025liberopro}. The matched protocol uses 50 initial states per task across six suite--perturbation combinations (3,000 episodes per configuration). For each shared backbone, we use identical initial states, suite-specific control-step budgets, and success criteria.
+Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on LIBERO-PRO~\cite{zhou2025liberopro}. The matched protocol uses 50 initial states per task across six suite--perturbation combinations (3,000 episodes per configuration). For each shared backbone, we use identical initial states, suite-specific control-step budgets, and success criteria.
 
 \begin{table*}[t]
     \centering
@@ -196,6 +196,8 @@ Table~\ref{tab:libero-pro} compares EVA with Guava and CaP-Agent0 on LIBERO-PRO~
         & GPT-5.4 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
         & Opus 5.5 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
         & Original setup & Published & 21.8 & 25.6 & 11.8 & 19.7 & 18.2 & 16.8 & 14.0 & 16.3 \\
+        \midrule
+        CaPtain~\cite{fan2026captain} & CaPtain-4B & Published & \multicolumn{8}{c}{78.5 overall (600 episodes, final-state success)} \\
         \midrule
         \textbf{EVA} & Open-weight VLM & Planned & -- & -- & -- & -- & -- & -- & -- & -- \\
         & GPT-5.4 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
