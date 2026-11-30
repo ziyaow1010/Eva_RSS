@@ -143,28 +143,22 @@ The controller moves the end effector through the waypoints in order and applies
 \label{sec:exp}
 
 \subsection{Comparison with Foundation Policies}
-Table~\ref{tab:libero-foundation} reports full-task LIBERO success and zero-shot transfer to LIBERO-Plus. EVA uses no LIBERO demonstrations or VLM fine-tuning.
+Table~\ref{tab:libero-foundation} evaluates full-task success on standard LIBERO. For this zero-shot comparison, VLA and WAM checkpoints must be evaluated without LIBERO training or fine-tuning. EVA uses no LIBERO demonstrations and keeps its VLM weights fixed. EVA also reaches 77.4\% success on a stratified subset of 2,016 LIBERO-Plus episodes.
 
 \begin{table*}[t]
     \centering
     \small
-    \caption{\textbf{Foundation policies on LIBERO and LIBERO-Plus.} Success rates (\%). Published VLA and WAM checkpoints use standard LIBERO data and transfer to LIBERO-Plus without training on its perturbations~\cite{liu2026oawam}. EVA uses 500 episodes per standard suite and a stratified subset of 2,016 LIBERO-Plus episodes. The subset differs from the published full-benchmark evaluations.}
+    \caption{\textbf{Zero-shot evaluation on standard LIBERO.} Success rates (\%) use the original task instructions and success criteria. EVA uses 500 episodes per suite. Dashes indicate that a result for the listed checkpoint under this protocol is unavailable.}
     \label{tab:libero-foundation}
-    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
         \toprule
-        & & \multicolumn{5}{c}{Standard LIBERO} & LIBERO-Plus \\
-        \cmidrule(lr){3-7}\cmidrule(l){8-8}
-        Method & Type & Spatial & Object & Goal & Long & Mean & Zero-shot mean \\
+        Checkpoint & Type & Spatial & Object & Goal & Long & Mean \\
         \midrule
-        OpenVLA-OFT~\cite{kim2025oft} & VLA & 97.6 & 98.4 & 97.9 & 94.5 & 97.1 & 69.6 \\
-        $\pi_{0.5}$~\cite{pi2025pi05} & VLA & 98.8 & 98.2 & 98.0 & 92.4 & 96.9 & 85.7 \\
-        \addlinespace[2pt]
-        Fast-WAM~\cite{yuan2026fastwam} & WAM & 98.2 & 100.0 & 97.0 & 95.2 & 97.6 & 51.5 \\
-        Cosmos Policy~\cite{kim2026cosmospolicy} & WAM & 98.1 & 100.0 & 98.2 & 97.6 & 98.5 & 82.2 \\
-        LingBot-VA~\cite{li2026lingbotva} & WAM & 98.5 & 99.6 & 97.2 & 98.5 & 98.5 & 69.5 \\
-        OA-WAM~\cite{liu2026oawam} & WAM & 99.0 & 99.9 & 98.8 & 98.4 & 99.0 & 90.5 \\
+        OpenVLA-7B (base)~\cite{kim2024openvla} & VLA & -- & -- & -- & -- & -- \\
+        $\pi_{0.5}$-DROID~\cite{pi2025pi05} & VLA & -- & -- & -- & -- & -- \\
+        DreamZero-DROID~\cite{ye2026dreamzero} & WAM & -- & -- & -- & -- & -- \\
         \midrule
-        \textbf{EVA} & VLM agent & 93.0 & 96.2 & 83.8 & 86.0 & 89.7 & 77.4 \\
+        \textbf{EVA} & VLM agent & 93.0 & 96.2 & 83.8 & 86.0 & 89.7 \\
         \bottomrule
     \end{tabular*}
 \end{table*}
