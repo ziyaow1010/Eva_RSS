@@ -174,12 +174,14 @@ Table~\ref{tab:libero-perturbations} reports zero-shot transfer to perturbed tas
 \end{table*}
 
 \subsection{Comparison with VLM Agents}
-Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on LIBERO-PRO~\cite{zhou2025liberopro}. The matched protocol uses 50 initial states per task across six suite--perturbation combinations (3,000 episodes per configuration). For each shared backbone, we use identical initial states, suite-specific control-step budgets, and success criteria.
+Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on LIBERO-PRO~\cite{zhou2025liberopro}. For the paired Opus~5.5 comparison, both agents use the same 3,000 initial scenes (500 per condition). An episode counts as successful if it satisfies the benchmark goal predicate at any step within the evaluation budget. EVA uses the standard control-step limits of 280 for Object, 300 for Goal, and 220 for Spatial. We score Guava both under its native cap of 25 action decisions and within these same control-step limits.
+
+EVA succeeds in 2,496 of 3,000 episodes (83.2\%), compared with 1,931 (64.4\%) for Guava under its native cap, a gain of 18.8 percentage points. Guava averages 1,154 control steps per episode under its native cap. Only 3 episodes (0.1\%) reach the goal within the standard step limits. Among Guava's successful episodes, the median step of first success ranges from 362 to 874 across the six conditions.
 
 \begin{table*}[t]
     \centering
     \small
-    \caption{\textbf{VLM agents on LIBERO-PRO.} Success rates (\%). O, G, and S denote Object, Goal, and Spatial. Published rows use the source papers' protocols. Matched rows use the shared evaluation protocol with 50 trials per task. Backbone-specific open-weight configurations may differ by agent. A dash indicates a pending result.}
+    \caption{\textbf{VLM agents on LIBERO-PRO.} Success rates (\%). O, G, and S denote Object, Goal, and Spatial. Published rows use the source papers' protocols. Matched runs use 50 trials per task. For Opus 5.5, Native cap denotes Guava's action-decision limit, and Step cap denotes the standard suite-specific control-step limits. A dash indicates a pending result.}
     \label{tab:libero-pro}
     \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrrrrrr@{}}
         \toprule
@@ -190,7 +192,8 @@ Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on L
         Guava~\cite{liu2026guava} & Guava-4B & Published & 60.0 & 39.0 & 25.0 & 41.0 & 60.0 & 38.0 & 26.0 & 41.0 \\
         & GPT-5.4 & Published & 61.0 & 44.0 & 29.0 & 45.0 & 57.0 & 47.0 & 26.0 & 44.0 \\
         & GPT-5.4 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
-        & Opus 5.5 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
+        & Opus 5.5 & Native cap & 76.2 & 52.0 & 66.0 & 64.7 & 59.6 & 52.4 & 80.0 & 64.0 \\
+        & Opus 5.5 & Step cap & 0.0 & 0.2 & 0.0 & 0.1 & 0.0 & 0.4 & 0.0 & 0.1 \\
         \midrule
         CaP-Agent0~\cite{fu2026capx} & Open-weight VLM & Planned & -- & -- & -- & -- & -- & -- & -- & -- \\
         & GPT-5.4 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
@@ -201,7 +204,7 @@ Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on L
         \midrule
         \textbf{EVA} & Qwen3.5-4B & Planned & -- & -- & -- & -- & -- & -- & -- & -- \\
         & GPT-5.4 & Matched & -- & -- & -- & -- & -- & -- & -- & -- \\
-        & Opus 5.5 & Matched & 91.6 & 71.4 & 72.6 & 78.5 & 98.2 & 80.0 & 85.4 & 87.9 \\
+        & Opus 5.5 & Step cap & 91.6 & 71.4 & 72.6 & 78.5 & 98.2 & 80.0 & 85.4 & 87.9 \\
         \bottomrule
     \end{tabular*}
 \end{table*}
