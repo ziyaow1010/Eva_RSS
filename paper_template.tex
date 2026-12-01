@@ -3,91 +3,28 @@
 
 % numbers option provides compact numerical references in the text. 
 \usepackage[numbers]{natbib}
-\usepackage{multicol}
 \usepackage[bookmarks=true]{hyperref}
 \usepackage{graphicx}
 \usepackage{booktabs}
 
-\pdfinfo{
-   /Author (Homer Simpson)
-   /Title  (Robots: Our new overlords)
-   /CreationDate (D:20101201120000)
-   /Subject (Robots)
-   /Keywords (Robots;Overlords)
-}
-
 \begin{document}
-
-% paper title
 \title{EVA: Efficient Robotic Manipulation via Vision-Language Agents}
-
-% You will get a Paper-ID when submitting a pdf file to the conference system
-\author{Author Names Omitted for Anonymous Review. Paper-ID [add your ID here]}
-
-%\author{\authorblockN{Michael Shell}
-%\authorblockA{School of Electrical and\\Computer Engineering\\
-%Georgia Institute of Technology\\
-%Atlanta, Georgia 30332--0250\\
-%Email: mshell@ece.gatech.edu}
-%\and
-%\authorblockN{Homer Simpson}
-%\authorblockA{Twentieth Century Fox\\
-%Springfield, USA\\
-%Email: homer@thesimpsons.com}
-%\and
-%\authorblockN{James Kirk\\ and Montgomery Scott}
-%\authorblockA{Starfleet Academy\\
-%San Francisco, California 96678-2391\\
-%Telephone: (800) 555--1212\\
-%Fax: (888) 555--1212}}
-
-
-% avoiding spaces at the end of the author lines is not a problem with
-% conference papers because we don't use \thanks or \IEEEmembership
-
-
-% for over three affiliations, or if they all won't fit within the width
-% of the page, use this alternative format:
-% 
-%\author{\authorblockN{Michael Shell\authorrefmark{1},
-%Homer Simpson\authorrefmark{2},
-%James Kirk\authorrefmark{3}, 
-%Montgomery Scott\authorrefmark{3} and
-%Eldon Tyrell\authorrefmark{4}}
-%\authorblockA{\authorrefmark{1}School of Electrical and Computer Engineering\\
-%Georgia Institute of Technology,
-%Atlanta, Georgia 30332--0250\\ Email: mshell@ece.gatech.edu}
-%\authorblockA{\authorrefmark{2}Twentieth Century Fox, Springfield, USA\\
-%Email: homer@thesimpsons.com}
-%\authorblockA{\authorrefmark{3}Starfleet Academy, San Francisco, California 96678-2391\\
-%Telephone: (800) 555--1212, Fax: (888) 555--1212}
-%\authorblockA{\authorrefmark{4}Tyrell Inc., 123 Replicant Street, Los Angeles, California 90210--4321}}
-
+\author{Anonymous Authors}
 
 \maketitle
 
 \begin{abstract}
-The abstract goes here.
+Vision-language models (VLMs) can interpret diverse manipulation instructions, but repeated planning calls interrupt robot motion. We present EVA, a manipulation agent that grounds task-relevant points and regions in metric 3D using RGB-D observations. Given this geometry, the VLM plans a sparse sequence of end-effector poses, which the robot controller executes with local feedback. On 3,000 paired LIBERO-PRO scenes with Opus~5.5, EVA succeeds in 83.2\% of episodes under the standard control-step limits, compared with 64.4\% for Guava under its native budget. Across the 1,713 scenes solved by both methods, EVA reduces mean episode time from 350.2 to 139.9 seconds ($2.50\times$). Sparse execution also improves success from 69\% to 82\% in a controlled ablation. On five physical manipulation tasks with ten trials per method and task, EVA scores higher than Guava on all five under the evaluation budgets.
 \end{abstract}
 
 \IEEEpeerreviewmaketitle
 
 \section{Introduction}
-Vision-language-action (VLA) models and world action models (WAMs) map images, video, and language instructions directly to robot actions. However, their strongest performance is typically confined to tasks, environments, and robot embodiments represented in their training or fine-tuning data. Deploying these models in unfamiliar settings remains difficult: robot datasets cover only a small fraction of real-world scenarios, and learning to predict actions from such data provides limited supervision for generalizing to novel scenes and instructions. General-purpose vision-language models (VLMs) offer a different source of generalization. Pretrained on large-scale image-text corpora, they can recognize objects in unstructured scenes, interpret open-ended user goals, and reason about task structure. Recent work has coupled VLMs with perception and control tools, showing that VLM agents can outperform VLA and WAM baselines on zero-shot manipulation benchmarks. These results point toward robotic systems capable of handling new everyday tasks without collecting demonstrations or training a new policy for each deployment.
+Vision-language-action (VLA) models and world action models (WAMs) learn to control robots from trajectories or videos. Vision-language agents take a different approach: a pretrained vision-language model (VLM) interprets the task and invokes perception and control tools~\cite{fu2026capx,liu2026guava,fan2026captain}. This lets the same model handle varied object descriptions and instructions. However, each new model call can interrupt execution, especially when the agent requests a new observation after a short motion.
 
-Despite these gains in generalization, VLM agents remain too slow for many routine manipulation tasks. This latency stems from two bottlenecks. First, each VLM call is computationally expensive: the model reasons about the scene and autoregressively generates natural-language commands or executable code one token at a time, so even a simple arm movement can require a long inference pass. Second, while VLMs can reason about high-level task requirements, they lack the metric 3D spatial information needed to plan multiple motions in advance. Existing VLM agents typically compensate for this gap with a stepwise loop: observing the scene, executing a short motion, and querying the model again to decide the next step. Although this stepwise loop provides useful closed-loop feedback when the environment changes unexpectedly, many manipulation workspaces remain largely static during execution. In such settings, the robot repeatedly idles while waiting for the VLM, even when the model can already determine several subsequent motions from the initial observation.
+EVA combines depth-based 3D grounding with sparse action planning. It uses the VLM to find task-relevant points and objects in RGB images, then uses depth to recover their metric geometry. The VLM uses that geometry to specify several end-effector poses in one planning round. A controller executes the sequence with local feedback and reports the outcome. The VLM can then verify the result or revise the remaining motions. A library of reusable manipulation guidance helps the planner handle contact, clearance, and recovery.
 
-We introduce EVA, a vision-language agent that combines depth-based 3D grounding with sparse action planning. Our system design is inspired by how humans use vision to guide everyday reaching and manipulation: to pick up a cup, a person estimates where the cup is and how the hand should approach it, then moves the arm toward the target while making local adjustments along the way. EVA adopts this separation between high-level pose specification and low-level motion execution. Given a 2D image and a task instruction, the VLM identifies task-relevant points or object regions. Geometric tools then combine these 2D annotations with depth measured by a depth camera or estimated from images to recover the metric 3D positions and local geometry of those regions in the robot's coordinate frame. Using these 3D measurements, the VLM plans a sparse action sequence consisting of an ordered set of target end-effector poses, such as approach, grasp, and lift poses. The robot controller executes this sparse action sequence as a single unit using inverse kinematics and local feedback, and then returns the execution outcome to the agent. Because the agent acquires the required metric 3D geometry before the robot moves, a single planning round can specify multiple motions, substantially reducing the time the robot spends waiting for VLM calls.
-
-This division of labor reduces the burden on the VLM while preserving its zero-shot generalization. Rather than forcing the VLM to regress 3D coordinates directly, EVA keeps visual reasoning within the 2D image space where VLMs are trained and delegates 3D reconstruction to geometric tools. At the same time, delegating continuous motion between target poses to the robot controller amortizes VLM inference latency across multiple motions per planning round, allowing the robot to move continuously instead of pausing after every short step. In simulation, EVA achieves a zero-shot success rate of \rule{1cm}{0.4pt}\% on LIBERO. On a physical robot, EVA executes multi-stage tabletop tasks and revises its plan when a motion fails.
-
-Our contributions are as follows:
-\begin{itemize}
-    \item We present a depth-based 3D grounding method that converts 2D task-relevant points and regions identified by a VLM into metric 3D geometry in the robot's coordinate frame for manipulation planning.
-    \item We develop a sparse action planning and execution framework that enables a VLM to specify a sparse action sequence in a single planning round and delegates continuous execution between target poses to the robot controller.
-    \item We evaluate EVA on the LIBERO benchmark and a physical robot, measuring zero-shot task success and end-to-end execution time. Controlled ablations isolate the individual effects of depth-based 3D grounding and sparse action execution on task success and VLM waiting time.
-\end{itemize}
-
+We evaluate EVA on standard LIBERO, LIBERO-Plus, LIBERO-PRO, and five real-robot tasks. Our LIBERO-PRO comparison holds the backbone fixed and measures task success, control steps, and end-to-end episode time. We also test execution granularity and the use of estimated stereo depth in place of simulator depth.
 
 \section{Method}
 \label{sec:method}
@@ -124,34 +61,30 @@ The controller moves the end effector through the waypoints in order and applies
 \subsection{Self-Evolved Manipulation Skills}
 \label{sec:skills}
 
-\paragraph{Learning from training samples.} EVA starts with a library of general manipulation guidance on topics such as gripper clearance, secure grasping, and placement inside containers. It expands this library with \emph{self-evolved skills} learned from its own rollouts on training samples. After each batch of training episodes, the VLM reviews the task outcomes, execution summaries, and selected images of failures. It uses this evidence to add new skills, revise existing ones, or remove entries that are no longer useful. The VLM weights remain fixed throughout this process. Only training episodes are used to update the library.
+\paragraph{Skill development} We distilled reusable guidance from development rollouts, including rollouts on LIBERO tasks. The VLM reviewed outcomes and execution traces to propose guidance on gripper clearance, secure grasps, and recovery. Model weights remained fixed. Each entry specifies when to use the guidance and what to measure or do. For a placement blocked by a rim, for example, the guidance is to measure the opening, check gripper clearance, and verify the descent before release. The runtime library stores general guidance. Benchmark task identifiers and evaluator predicates are outside the planner's inputs.
 
-\paragraph{Skill representation.} Each skill consists of a title, a short description of when it applies, and guidance on what to measure or how to act. For example, when a carried object catches on a container rim during lowering, the lesson is to compare the object's dimensions with the measured opening, leave clearance for the gripper, and check that the lowering motion reaches its target before releasing. This guidance applies to bowls, boxes, and open drawers. EVA screens proposed entries for scene coordinates and copied task instructions. The skill library contains general manipulation guidance and excludes task-specific detectors, stored waypoint sequences, and benchmark success rules. The VLM identifies the target from the current instruction and image and computes the waypoints from the current 3D measurements.
-
-\paragraph{Skill routing.} Before the first plan, the VLM reads the instruction, the numbered RGB image, the object geometry table, and a catalog of skill descriptions. It identifies the physical difficulties in the scene and selects up to three relevant skills. For instance, a placement into a narrow opening can use guidance on container placement and gripper clearance. A simple pick-and-place task with a clear approach can proceed without retrieving a skill. EVA adds the selected skill texts to the planning prompt. The VLM can request additional entries by ID during planning. After execution, EVA also loads recovery guidance when the program aborts or the gripper closes on empty space. The guidance helps the VLM decide what to measure again and how to revise the next waypoint sequence.
+\paragraph{Skill routing} Before its first plan, the VLM sees the instruction, numbered RGB image, object geometry table, and skill catalog. It selects up to three entries based on the physical demands of the scene, or skips retrieval for a simple task. It can request additional entries during planning. When execution aborts or the gripper closes on empty space, EVA adds recovery guidance to the next planning round.
 
 \subsection{Real-Robot Implementation}
 \label{sec:real-implementation}
 
-\paragraph{Hardware and calibration.} We use a six-joint UFACTORY 850 arm with a parallel-jaw gripper and two Intel RealSense D435 RGB-D cameras. One camera is fixed across the table, and the other is mounted on the wrist. We calibrate the setup using the robot's reported flange pose and ordinary tabletop objects visible to both cameras. First, we combine the flange pose with the wrist camera's mounting transform to express the wrist observation in the robot's base frame. We then align the table plane observed by the fixed camera with the table measured from the wrist view. This determines the fixed camera's height, roll, and pitch. To estimate its yaw and horizontal position, we match at least three objects across the views by their tabletop layout and refine the alignment using their depth points. Finally, we check the result by comparing the fingertip position observed by the fixed camera with the position computed from the flange pose and the tool offset.
+We use a UFACTORY 850 arm with a parallel-jaw gripper and two Intel RealSense D435 cameras, one fixed across the table and one wrist-mounted. We use the flange pose and wrist-camera transform to express the wrist observation in the robot base frame. We fit the table plane across the two views to recover the fixed camera's height, roll, and pitch, then match at least three tabletop objects and refine yaw and horizontal position using depth. We check the calibration against the observed fingertip position.
 
-\paragraph{Observation and planning.} At the start of each trial, we arrange the objects and record the robot's starting joint configuration. EVA captures an RGB-D observation from the fixed camera, aligns depth to RGB, and takes the median across several depth frames. It uses the calibrated camera pose to build the object geometry table and answer point queries in the robot's base frame. A point query can also return a nearby foreground surface and the intersection of the camera ray with the table. These measurements help when depth at a thin or transparent object comes from the background. The VLM uses the instruction, measured geometry, and retrieved skills to generate a sparse action sequence.
-
-\paragraph{Execution and feedback.} The controller blends transit waypoints and stops at precise targets and at waypoints that require a gripper action. EVA records the achieved pose and the measured finger gap to check whether each motion reached its target and whether the gripper is still holding the object. In the staged configuration, one planning round covers a physical stage, such as opening a drawer or transferring an object, and can include several waypoints. After the stage, the arm returns to its starting joint configuration, and EVA observes the scene again to check the outcome and plan the next stage if needed.
+EVA aligns depth to RGB and takes the median across frames. The calibrated fixed view supplies the object table and point measurements. The controller blends transit waypoints and stops for precise moves and gripper commands. In staged tasks, EVA executes a sequence for one stage, then observes again before choosing the next sequence.
 
 \section{Experiments}
 \label{sec:exp}
 
 \subsection{LIBERO Success Rates}
-EVA completes 89.7\% of 2,000 standard LIBERO episodes, with success rates of 93.0\%, 96.2\%, 83.8\%, and 86.0\% on Spatial, Object, Goal, and Long, respectively. EVA uses no LIBERO demonstrations and keeps its VLM weights fixed. On a stratified subset of 2,016 LIBERO-Plus episodes, EVA achieves 77.4\% success.
+EVA solves 89.7\% of 2,000 standard LIBERO episodes with fixed VLM weights and without training on LIBERO demonstrations. Success rates are 93.0\% on Spatial, 96.2\% on Object, 83.8\% on Goal, and 86.0\% on Long.
 
 \subsection{Transfer to LIBERO-Plus and LIBERO-PRO}
-Table~\ref{tab:libero-perturbations} reports zero-shot transfer to perturbed tasks for policies adapted on standard LIBERO. The two benchmarks test different shifts. LIBERO-Plus includes seven perturbation types, while the LIBERO-PRO comparison covers object appearance, position, language, and task changes.
+Table~\ref{tab:libero-perturbations} compares transfer to LIBERO-Plus and LIBERO-PRO. The published baselines use LIBERO-trained checkpoints and follow their source protocols. EVA uses a stratified LIBERO-Plus subset and weights the four base suites equally within each LIBERO-PRO perturbation.
 
 \begin{table*}[t]
     \centering
     \small
-    \caption{\textbf{Zero-shot transfer to LIBERO-Plus and LIBERO-PRO.} Success rates (\%). Published VLA and WAM checkpoints were trained on standard LIBERO. Results are from Fei et al.~\cite{fei2025liberoplus} (OpenVLA and OpenVLA-OFT on Plus), Xin et al.~\cite{xin2026prismwam} (Fast-WAM, OpenWAM, and PrismWAM), and Zhao et al.~\cite{zhao2026sanarobot} (remaining results). PRO Mean gives equal weight to the four displayed perturbations and excludes environment changes. $^{\dagger}$EVA uses 2,016 stratified Plus episodes and 4,000 PRO episodes. Its PRO rates weight the four base suites equally within each perturbation. The published rows follow their respective evaluation protocols.}
+    \caption{\textbf{Transfer to LIBERO-Plus and LIBERO-PRO.} Success rates (\%). Published VLA and WAM checkpoints were trained on standard LIBERO. Results are from Fei et al.~\cite{fei2025liberoplus} (OpenVLA and OpenVLA-OFT on Plus), Xin et al.~\cite{xin2026prismwam} (Fast-WAM, OpenWAM, and PrismWAM), and Zhao et al.~\cite{zhao2026sanarobot} (remaining results). PRO Mean gives equal weight to the four displayed perturbations and excludes environment changes. $^{\dagger}$EVA uses 2,016 stratified Plus episodes and 4,000 PRO episodes. Its PRO rates weight the four base suites equally within each perturbation. The published rows follow their respective evaluation protocols.}
     \label{tab:libero-perturbations}
     \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
         \toprule
@@ -207,7 +140,7 @@ EVA succeeds in 2,496 of 3,000 episodes (83.2\%), compared with 1,931 (64.4\%) f
 \subsection{Efficiency on LIBERO-PRO}
 Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava with Opus~5.5 on the 1,713 paired episodes that both agents solve under their respective budgets (the standard control-step limits for EVA and the native cap for Guava). Episode time is the full elapsed time from start to termination. Control steps are counted through the first successful state, excluding the 10 initial settling steps.
 
-EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$ speedup), with fewer control steps (117.2 vs.\ 610.8) and VLM calls (3.8 vs.\ 12.9). Its cumulative VLM request time is higher (87.3~s vs.\ 29.0~s), as are its input and output token counts. Input totals include cache reads and writes. Guava carries the dialogue history across calls, while EVA starts a fresh Claude Code session per request. Each EVA request may involve multiple CLI turns that resend system instructions and tool definitions.
+EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 117.2 control steps and 3.8 VLM calls on average. Guava uses 610.8 steps and 12.9 calls. EVA spends more time on VLM requests and uses more tokens. Input totals include cache reads and writes. Guava carries the conversation history across calls. EVA starts a fresh Claude Code session per request, which can involve multiple CLI turns that resend system instructions and tool definitions.
 
 \begin{table}[t]
     \centering
@@ -255,7 +188,16 @@ Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse exe
 \subsection{Real-Robot Experiments}
 \label{sec:real-experiments}
 
-\paragraph{Drawer manipulation and recovery} Figure~\ref{fig:real-case-study} shows EVA opening a drawer, placing an ear of corn inside, and closing it. The VLM requests measurements of the handle and drawer front, then uses the handle midpoint for the grasp and the front-face normal for the pull. After opening the drawer, it estimates that the corn is longer than the front-to-back opening and turns it to lie across the drawer. When the first closing approach fails to reach its target, EVA uses the execution log to plan a new approach from above and pushes below the handle with the gripper closed. The operator confirms that the drawer is closed with the corn inside.
+We ran ten trials per method on each of five tasks (100 trials total). Figure~\ref{fig:real-performance} reports success with the evaluation budgets and with extended budgets. EVA scores higher on all five tasks under the evaluation budgets. Its largest gains are on drawer manipulation (85\% vs.\ 0\%) and color-matched lids (23/30 vs.\ 9/30). With the extended budget, Guava completes 2/10 drawer trials and places 15/30 lids. The logged mean execution times are 58~s for EVA and 301~s for Guava, with 1.41 and 12.6 VLM calls on average, respectively.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{Figures/EVA_Real.pdf}
+    \caption{\textbf{Real-robot performance over five tasks.} Lid success is scored per lid, and the partial drawer trial receives half credit. Guava's extended-budget cup-hanging score is unavailable.}
+    \label{fig:real-performance}
+\end{figure}
+
+Figure~\ref{fig:real-lid-comparison} shows one lid-matching trial per method. EVA plans the three transfers together and caps all three cups in 87.19~s using three VLM calls. Guava repeatedly interleaves perception, inference, and execution. It reaches its 25-call limit after 203.45~s with no cup capped. Figure~\ref{fig:real-lid-timeline} shows the timing of the stages. Figure~\ref{fig:real-case-study} shows EVA measuring the drawer handle and front face, turning the corn across the opening, and revising the closing motion after the controller reports a failed approach. Appendix~\ref{sec:additional-real} shows side-view rollouts of bowl stacking and cup hanging.
 
 \begin{figure*}[!t]
     \centering
@@ -264,28 +206,26 @@ Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse exe
     \label{fig:real-case-study}
 \end{figure*}
 
-\paragraph{Bowl stacking and cup hanging} Figure~\ref{fig:real-side-view} shows two additional rollouts from the fixed camera. EVA places the red bowl on the purple bowl and then adds the blue bowl. In the second rollout, it lifts the cup, slides its handle onto a peg, and releases it. The numbered stops and subsequent frames show the order of the planned motions and their outcomes.
+\section{Conclusion}
+\label{sec:conclusion}
 
-\begin{figure*}[!t]
+EVA combines metric 3D grounding from RGB-D observations with sparse action planning and a controller that executes each sequence using local feedback. In a paired LIBERO-PRO comparison with the same VLM, EVA achieves higher success and shorter episodes than Guava. The real-robot results show that the same approach can handle several types of tabletop manipulation, including tasks that require multiple transfers or recovery after a failed motion.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\onecolumn
+\appendices
+\section{Additional Real-Robot Rollouts}
+\label{sec:additional-real}
+Figure~\ref{fig:real-side-view} shows EVA stacking three bowls and hanging a cup by its handle.
+
+\begin{figure}[!ht]
     \centering
     \includegraphics[width=\textwidth]{Figures/EVA_real_side.pdf}
     \caption{\textbf{Side-view execution of bowl stacking (top) and cup hanging (bottom).} Each row starts with the numbered stops from the execution log overlaid on the initial view, followed by camera frames in temporal order.}
     \label{fig:real-side-view}
-\end{figure*}
-
-\paragraph{Color-matched lids with Guava} Figure~\ref{fig:real-lid-comparison} shows one trial per method on the same instruction. EVA plans the three transfers together and caps all three cups in 87.19~s with three VLM calls. Guava repeatedly interleaves model calls, perception, and execution. In the illustrated orange-lid attempt, the lid falls off after release. Guava reaches its call limit after 203.45~s with no lid seated on a cup. The timeline in Fig.~\ref{fig:real-lid-timeline} shows longer uninterrupted execution in the EVA rollout. Perception takes about 3.2~s for EVA and 58.0~s for Guava, or 3.7\% and 28.5\% of their respective elapsed times.
-
-\section{Conclusion} 
-\label{sec:conclusion}
-
-The conclusion goes here.
-
-\section*{Acknowledgments}
-
-%% Use plainnat to work nicely with natbib. 
-
-\bibliographystyle{plainnat}
-\bibliography{references}
+\end{figure}
 
 \end{document}
 
