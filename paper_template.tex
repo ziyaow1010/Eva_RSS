@@ -243,7 +243,7 @@ EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$ speedup), wi
 \end{figure*}
 
 \subsection{Ablation Study}
-Figure~\ref{fig:ablation} compares execution modes and depth sources. Table~\ref{tab:ablation} gives the breakdown by task suite. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average.
+Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average. On Spatial and Goal, respectively, Sparse solves 40 and 42 of 50 episodes, Stepwise solves 33 and 36, ground-truth depth solves 40 and 43, and FoundationStereo solves 40 and 42.
 
 \begin{figure}[!t]
     \centering
@@ -251,34 +251,6 @@ Figure~\ref{fig:ablation} compares execution modes and depth sources. Table~\ref
     \caption{\textbf{Execution and depth ablations.} Each setting uses 50 Spatial and 50 Goal episodes. VLM calls and times are averages per episode.}
     \label{fig:ablation}
 \end{figure}
-
-\begin{table}[t]
-    \centering
-    \small
-    \caption{\textbf{Ablations of execution mode and depth source.} Each setting uses 50 Spatial and 50 Goal episodes. Calls and times are means per episode. The baseline in each panel is listed first.}
-    \label{tab:ablation}
-    \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
-        \toprule
-        \textbf{Execution mode} & Sparse & Stepwise \\
-        \midrule
-        Total successes & 82/100 & 69/100 \\
-        Spatial successes & 40/50 & 33/50 \\
-        Goal successes & 42/50 & 36/50 \\
-        VLM calls & 4.2 & 10.2 \\
-        VLM waiting time (s) & 120 & 254 \\
-        Wall-clock time (s) & 188 & 338 \\
-        \midrule
-        \textbf{Depth source} & GT depth & FoundationStereo \\
-        \midrule
-        Total successes & 83/100 & 82/100 \\
-        Spatial successes & 40/50 & 40/50 \\
-        Goal successes & 43/50 & 42/50 \\
-        VLM calls & 4.18 & 4.85 \\
-        Wall-clock time (s) & 188 & 211 \\
-        Stereo estimation time (s) & -- & 1.4 \\
-        \bottomrule
-    \end{tabular*}
-\end{table}
 
 \subsection{Real-Robot Experiments}
 \label{sec:real-experiments}
