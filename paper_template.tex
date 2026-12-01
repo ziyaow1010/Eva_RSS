@@ -65,22 +65,22 @@ For the mug task, the VLM can plan an approach pose clear of the handle, a grasp
 The controller moves the end effector through the waypoints in order and applies the gripper commands. It records whether each target was reached, whether motion stalled, and the measured finger gap after closing or while carrying an object. A waypoint can specify when to stop the sequence, for example if the gripper closes on nothing and the remaining poses depend on a successful grasp. After execution, the VLM receives the before-and-after images, the updated geometry table, and the execution log. It uses this feedback to check the task outcome or plan a correction. The controller thus handles feedback during motion, while the VLM replans between sparse action sequences.
 
 
-\section{Implementation of EVA}
-\label{sec:implementation}
+% \section{Implementation of EVA}
+% \label{sec:implementation}
 
-\subsection{Self-Evolved Manipulation Skills}
-\label{sec:skills}
+% \subsection{Self-Evolved Manipulation Skills}
+% \label{sec:skills}
 
-\paragraph{Skill development} We developed the full EVA agent using LIBERO development rollouts, including the reusable skill guidance. The VLM reviewed outcomes and execution traces to propose guidance on gripper clearance, secure grasps, and recovery. Model weights remained fixed. Each entry specifies when to use the guidance and what to measure or do. For a placement blocked by a rim, for example, the guidance is to measure the opening, check gripper clearance, and verify the descent before release. The runtime library stores general guidance. Benchmark task identifiers and evaluator predicates are outside the planner's inputs.
+% \paragraph{Skill development} We developed the full EVA agent using LIBERO development rollouts, including the reusable skill guidance. The VLM reviewed outcomes and execution traces to propose guidance on gripper clearance, secure grasps, and recovery. Model weights remained fixed. Each entry specifies when to use the guidance and what to measure or do. For a placement blocked by a rim, for example, the guidance is to measure the opening, check gripper clearance, and verify the descent before release. The runtime library stores general guidance. Benchmark task identifiers and evaluator predicates are outside the planner's inputs.
 
-\paragraph{Skill routing} Before its first plan, the VLM sees the instruction, numbered RGB image, object geometry table, and skill catalog. It selects up to three entries based on the physical demands of the scene, or skips retrieval for a simple task. It can request additional entries during planning. When execution aborts or the gripper closes on empty space, EVA adds recovery guidance to the next planning round.
+% \paragraph{Skill routing} Before its first plan, the VLM sees the instruction, numbered RGB image, object geometry table, and skill catalog. It selects up to three entries based on the physical demands of the scene, or skips retrieval for a simple task. It can request additional entries during planning. When execution aborts or the gripper closes on empty space, EVA adds recovery guidance to the next planning round.
 
-\subsection{Real-Robot Implementation}
-\label{sec:real-implementation}
+% \subsection{Real-Robot Implementation}
+% \label{sec:real-implementation}
 
-We use a UFACTORY 850 arm with a parallel-jaw gripper and two Intel RealSense D435 cameras, one fixed across the table and one wrist-mounted. We use the flange pose and wrist-camera transform to express the wrist observation in the robot base frame. We fit the table plane across the two views to recover the fixed camera's height, roll, and pitch, then match at least three tabletop objects and refine yaw and horizontal position using depth. We check the calibration against the observed fingertip position.
+% We use a UFACTORY 850 arm with a parallel-jaw gripper and two Intel RealSense D435 cameras, one fixed across the table and one wrist-mounted. We use the flange pose and wrist-camera transform to express the wrist observation in the robot base frame. We fit the table plane across the two views to recover the fixed camera's height, roll, and pitch, then match at least three tabletop objects and refine yaw and horizontal position using depth. We check the calibration against the observed fingertip position.
 
-EVA aligns depth to RGB and takes the median across frames. The calibrated fixed view supplies the object table and point measurements. The controller blends transit waypoints and stops for precise moves and gripper commands. In staged tasks, EVA executes a sequence for one stage, then observes again before choosing the next sequence.
+% EVA aligns depth to RGB and takes the median across frames. The calibrated fixed view supplies the object table and point measurements. The controller blends transit waypoints and stops for precise moves and gripper commands. In staged tasks, EVA executes a sequence for one stage, then observes again before choosing the next sequence.
 
 \section{Experiments}
 \label{sec:exp}
