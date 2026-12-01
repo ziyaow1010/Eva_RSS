@@ -24,7 +24,7 @@ Vision-language-action (VLA) models and world action models (WAMs) learn to cont
 
 EVA combines depth-based 3D grounding with sparse action planning. It uses the VLM to find task-relevant points and objects in RGB images, then uses depth to recover their metric geometry. The VLM uses that geometry to specify several end-effector poses in one planning round. A controller executes the sequence with local feedback and reports the outcome. The VLM can then verify the result or revise the remaining motions. A library of reusable manipulation guidance helps the planner handle contact, clearance, and recovery.
 
-We evaluate EVA on standard LIBERO, LIBERO-Plus, LIBERO-PRO, and five real-robot tasks. Our LIBERO-PRO comparison holds the backbone fixed and measures task success, control steps, and end-to-end episode time. We also test execution granularity and the use of estimated stereo depth in place of simulator depth.
+We test whether executing a sequence of depth-grounded poses between VLM calls reduces episode time while maintaining or improving success. We compare EVA with Guava on paired LIBERO-PRO scenes using the same backbone and isolate execution granularity by comparing sparse and stepwise execution within EVA. We also evaluate transfer to perturbed scenes, test whether estimated stereo depth can replace simulator depth, and evaluate five tasks on a physical robot.
 
 \section{Method}
 \label{sec:method}
@@ -176,7 +176,7 @@ EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 11
 \end{figure*}
 
 \subsection{Ablation Study}
-Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average. On Spatial and Goal, respectively, Sparse solves 40 and 42 of 50 episodes, Stepwise solves 33 and 36, ground-truth depth solves 40 and 43, and FoundationStereo solves 40 and 42.
+Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average. Spatial/Goal success counts are 40/42 for Sparse, 33/36 for Stepwise, 40/43 for ground-truth depth, and 40/42 for FoundationStereo (50 trials per suite).
 
 \begin{figure}[!t]
     \centering
@@ -197,14 +197,23 @@ We ran ten trials per method on each of five tasks (100 trials total). Figure~\r
     \label{fig:real-performance}
 \end{figure}
 
-Figure~\ref{fig:real-lid-comparison} shows one lid-matching trial per method. EVA plans the three transfers together and caps all three cups in 87.19~s using three VLM calls. Guava repeatedly interleaves perception, inference, and execution. It reaches its 25-call limit after 203.45~s with no cup capped. Figure~\ref{fig:real-lid-timeline} shows the timing of the stages. Figure~\ref{fig:real-case-study} shows EVA measuring the drawer handle and front face, turning the corn across the opening, and revising the closing motion after the controller reports a failed approach.
+Figure~\ref{fig:real-lid-comparison} shows one lid-matching trial per method. EVA plans the three transfers together and caps all three cups in 87.19~s using three VLM calls. Guava repeatedly interleaves perception, inference, and execution. It reaches its 25-call limit after 203.45~s with no cup capped. Figure~\ref{fig:real-lid-timeline} shows the timing of the stages.
 
 \begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{Figures/EVA_case_study.pdf}
     \caption{\textbf{Drawer manipulation and recovery on the real robot.} Numbered marks project the planned 3D targets onto the initial side view. Execution frames and excerpts from the model output and controller log show how EVA opens the drawer, loads the corn, and revises the closing motion after an aborted approach. The release frame uses the wrist camera.}
     \label{fig:real-case-study}
+
+    \medskip
+    \includegraphics[width=\textwidth]{Figures/EVA_real_side.pdf}
+    \caption{\textbf{Side-view rollouts of bowl stacking (top) and cup hanging (bottom).} Numbered stops from the execution log are overlaid on the initial observation, followed by side-view frames in time order.}
+    \label{fig:real-side-view}
 \end{figure*}
+
+\paragraph{Multi-stage execution and recovery} In Fig.~\ref{fig:real-case-study}, EVA measures the handle and drawer front. It uses the handle midpoint for the grasp and the front-face normal for the pull. After opening the drawer, EVA turns the corn across the opening to fit it inside. When the first closing approach fails, the execution log identifies the waypoint that was not reached. EVA replans the approach and pushes below the handle to close the drawer.
+
+Figure~\ref{fig:real-side-view} shows two other sequences. EVA places the red bowl on the purple bowl before adding the blue bowl. In the cup-hanging task, it guides the handle onto a peg before releasing the cup.
 
 \begin{samepage}
 \section{Conclusion}
