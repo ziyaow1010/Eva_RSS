@@ -208,27 +208,29 @@ EVA succeeds in 2,496 of 3,000 episodes (83.2\%), compared with 1,931 (64.4\%) f
 \end{table*}
 
 \subsection{Efficiency on LIBERO-PRO}
-Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava on episode pairs that both complete with the same VLM. Time to success includes model requests, perception, and execution up to the first step at which the goal is reached. Table~\ref{tab:libero-pro} reports success rates separately.
+Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava with Opus~5.5 on the 1,713 paired episodes that both agents solve under their respective budgets (the standard control-step limits for EVA and the native cap for Guava). Episode time is the full elapsed time from start to termination. Control steps are counted through the first successful state, excluding the 10 initial settling steps.
+
+EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$ speedup), with fewer control steps (117.2 vs.\ 610.8) and VLM calls (3.8 vs.\ 12.9). Its cumulative VLM request time is higher (87.3~s vs.\ 29.0~s), as are its input and output token counts. Input totals include cache reads and writes. Guava carries the dialogue history across calls, while EVA starts a fresh Claude Code session per request. Each EVA request may involve multiple CLI turns that resend system instructions and tool definitions.
 
 \begin{table}[t]
     \centering
     \small
-    \caption{\textbf{Efficiency on matched LIBERO-PRO episodes.} Each metric is averaged over the same successful pairs. A dash indicates a pending measurement.}
+    \caption{\textbf{Efficiency on LIBERO-PRO with Opus 5.5.} Values are means over the 1,713 episode pairs solved by both agents. Speedup is the ratio of mean episode times.}
     \label{tab:libero-pro-efficiency}
     \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
         \toprule
         Metric & Guava & EVA \\
         \midrule
-        Time to success (s) $\downarrow$ & -- & -- \\
-        VLM request time (s) $\downarrow$ & -- & -- \\
-        Control steps $\downarrow$ & -- & -- \\
-        VLM calls $\downarrow$ & -- & -- \\
-        Output tokens & -- & -- \\
+        Episode wall time (s) $\downarrow$ & 350.2 & 139.9 \\
+        VLM request time (s) $\downarrow$ & 29.0 & 87.3 \\
+        Control steps to first success $\downarrow$ & 610.8 & 117.2 \\
+        VLM calls $\downarrow$ & 12.9 & 3.8 \\
+        Input tokens & 106,438 & 119,470 \\
+        Output tokens & 2,212 & 7,519 \\
         \midrule
-        Speedup (Guava/EVA) & \multicolumn{2}{c}{--} \\
+        Speedup (Guava/EVA) & \multicolumn{2}{c}{$2.50\times$} \\
         \bottomrule
     \end{tabular*}
-    % Report the number of successful pairs and the timing ratio once aggregation is complete.
 \end{table}
 
 \begin{figure*}[!t]
