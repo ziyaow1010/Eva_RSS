@@ -233,6 +233,18 @@ Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava on episode pairs th
     % Report the number of successful pairs and the timing ratio once aggregation is complete.
 \end{table}
 
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{Figures/EVA_vs_Guava_real.pdf}
+    \caption{\textbf{Real-robot color matching with EVA and Guava.} The side-view frames show the orange-lid attempt and the final state for one rollout per method.}
+    \label{fig:real-lid-comparison}
+
+    \medskip
+    \includegraphics[width=\textwidth]{Figures/timeline.pdf}
+    \caption{\textbf{Elapsed time for the two color-matching rollouts.} Bars show the order and duration of logged stages. Totals run through task completion for EVA and through the call limit for Guava.}
+    \label{fig:real-lid-timeline}
+\end{figure*}
+
 \subsection{Ablation Study}
 Figure~\ref{fig:ablation} compares execution modes and depth sources. Table~\ref{tab:ablation} gives the breakdown by task suite. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average.
 
@@ -291,6 +303,8 @@ Figure~\ref{fig:ablation} compares execution modes and depth sources. Table~\ref
     \caption{\textbf{Side-view execution of bowl stacking (top) and cup hanging (bottom).} Each row starts with the numbered stops from the execution log overlaid on the initial view, followed by camera frames in temporal order.}
     \label{fig:real-side-view}
 \end{figure*}
+
+\paragraph{Color-matched lids with Guava} Figure~\ref{fig:real-lid-comparison} shows one trial per method on the same instruction. EVA plans the three transfers together and caps all three cups in 87.19~s with three VLM calls. Guava repeatedly interleaves model calls, perception, and execution. In the illustrated orange-lid attempt, the lid falls off after release. Guava reaches its call limit after 203.45~s with no lid seated on a cup. The timeline in Fig.~\ref{fig:real-lid-timeline} shows longer uninterrupted execution in the EVA rollout. Perception takes about 3.2~s for EVA and 58.0~s for Guava, or 3.7\% and 28.5\% of their respective elapsed times.
 
 \section{Conclusion} 
 \label{sec:conclusion}
