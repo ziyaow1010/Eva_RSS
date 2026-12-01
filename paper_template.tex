@@ -197,7 +197,7 @@ We ran ten trials per method on each of five tasks (100 trials total). Figure~\r
     \label{fig:real-performance}
 \end{figure}
 
-Figure~\ref{fig:real-lid-comparison} shows one lid-matching trial per method. EVA plans the three transfers together and caps all three cups in 87.19~s using three VLM calls. Guava repeatedly interleaves perception, inference, and execution. It reaches its 25-call limit after 203.45~s with no cup capped. Figure~\ref{fig:real-lid-timeline} shows the timing of the stages. Figure~\ref{fig:real-case-study} shows EVA measuring the drawer handle and front face, turning the corn across the opening, and revising the closing motion after the controller reports a failed approach. Appendix~\ref{sec:additional-real} shows side-view rollouts of bowl stacking and cup hanging.
+Figure~\ref{fig:real-lid-comparison} shows one lid-matching trial per method. EVA plans the three transfers together and caps all three cups in 87.19~s using three VLM calls. Guava repeatedly interleaves perception, inference, and execution. It reaches its 25-call limit after 203.45~s with no cup capped. Figure~\ref{fig:real-lid-timeline} shows the timing of the stages. Figure~\ref{fig:real-case-study} shows EVA measuring the drawer handle and front face, turning the corn across the opening, and revising the closing motion after the controller reports a failed approach.
 
 \begin{figure*}[!t]
     \centering
@@ -206,27 +206,16 @@ Figure~\ref{fig:real-lid-comparison} shows one lid-matching trial per method. EV
     \label{fig:real-case-study}
 \end{figure*}
 
+\begin{samepage}
 \section{Conclusion}
 \label{sec:conclusion}
 
 EVA combines metric 3D grounding from RGB-D observations with sparse action planning and a controller that executes each sequence using local feedback. In a paired LIBERO-PRO comparison with the same VLM, EVA achieves higher success and shorter episodes than Guava. The real-robot results show that the same approach can handle several types of tabletop manipulation, including tasks that require multiple transfers or recovery after a failed motion.
 
+\end{samepage}
+
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{references}
 
-\onecolumn
-\appendices
-\section{Additional Real-Robot Rollouts}
-\label{sec:additional-real}
-Figure~\ref{fig:real-side-view} shows EVA stacking three bowls and hanging a cup by its handle.
-
-\begin{figure}[!ht]
-    \centering
-    \includegraphics[width=\textwidth]{Figures/EVA_real_side.pdf}
-    \caption{\textbf{Side-view execution of bowl stacking (top) and cup hanging (bottom).} Each row starts with the numbered stops from the execution log overlaid on the initial view, followed by camera frames in temporal order.}
-    \label{fig:real-side-view}
-\end{figure}
-
 \end{document}
-
-
