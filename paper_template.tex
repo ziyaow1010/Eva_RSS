@@ -14,7 +14,7 @@
 \maketitle
 
 \begin{abstract}
-Vision-language models (VLMs) can interpret diverse manipulation instructions, but repeated planning calls interrupt robot motion. We present EVA, a manipulation agent that grounds task-relevant points and regions in metric 3D using RGB-D observations. Given this geometry, the VLM plans a sparse sequence of end-effector poses, which the robot controller executes with local feedback. On 3,000 paired LIBERO-PRO scenes with Opus~5.5, EVA succeeds in 83.2\% of episodes under the standard control-step limits, compared with 64.4\% for Guava under its native budget. Across the 1,713 scenes solved by both methods, EVA reduces mean episode time from 350.2 to 139.9 seconds ($2.50\times$). Sparse execution also improves success from 69\% to 82\% in a controlled ablation. On five physical manipulation tasks with ten trials per method and task, EVA scores higher than Guava on all five under the evaluation budgets.
+Vision-language models (VLMs) can interpret diverse manipulation instructions, but repeated planning calls interrupt robot motion. We present EVA, a manipulation agent that grounds task-relevant points and regions in metric 3D using RGB-D observations. Given this geometry, the VLM plans a sparse sequence of end-effector poses, which the robot controller executes with local feedback. On 3,000 paired LIBERO-PRO scenes with Opus~5.5, EVA succeeds in 83.2\% of episodes under the standard control-step limits, compared with 64.4\% for Guava under its native budget. Across the 1,713 scenes solved by both methods, EVA reduces mean episode time from 350.2 to 139.9 seconds ($2.50\times$). In a controlled ablation, sparse execution reduces VLM calls from 10.2 to 4.2 per episode and improves success from 69\% to 82\%. On five physical manipulation tasks with ten trials per method and task, EVA scores higher than Guava on all five under the evaluation budgets.
 \end{abstract}
 
 \IEEEpeerreviewmaketitle
@@ -61,7 +61,7 @@ The controller moves the end effector through the waypoints in order and applies
 \subsection{Self-Evolved Manipulation Skills}
 \label{sec:skills}
 
-\paragraph{Skill development} We distilled reusable guidance from development rollouts, including rollouts on LIBERO tasks. The VLM reviewed outcomes and execution traces to propose guidance on gripper clearance, secure grasps, and recovery. Model weights remained fixed. Each entry specifies when to use the guidance and what to measure or do. For a placement blocked by a rim, for example, the guidance is to measure the opening, check gripper clearance, and verify the descent before release. The runtime library stores general guidance. Benchmark task identifiers and evaluator predicates are outside the planner's inputs.
+\paragraph{Skill development} We developed the full EVA agent using LIBERO development rollouts, including the reusable skill guidance. The VLM reviewed outcomes and execution traces to propose guidance on gripper clearance, secure grasps, and recovery. Model weights remained fixed. Each entry specifies when to use the guidance and what to measure or do. For a placement blocked by a rim, for example, the guidance is to measure the opening, check gripper clearance, and verify the descent before release. The runtime library stores general guidance. Benchmark task identifiers and evaluator predicates are outside the planner's inputs.
 
 \paragraph{Skill routing} Before its first plan, the VLM sees the instruction, numbered RGB image, object geometry table, and skill catalog. It selects up to three entries based on the physical demands of the scene, or skips retrieval for a simple task. It can request additional entries during planning. When execution aborts or the gripper closes on empty space, EVA adds recovery guidance to the next planning round.
 
@@ -140,7 +140,7 @@ EVA succeeds in 2,496 of 3,000 episodes (83.2\%), compared with 1,931 (64.4\%) f
 \subsection{Efficiency on LIBERO-PRO}
 Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava with Opus~5.5 on the 1,713 paired episodes that both agents solve under their respective budgets (the standard control-step limits for EVA and the native cap for Guava). Episode time is the full elapsed time from start to termination. Control steps are counted through the first successful state, excluding the 10 initial settling steps.
 
-EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 117.2 control steps and 3.8 VLM calls on average. Guava uses 610.8 steps and 12.9 calls. EVA spends more time on VLM requests and uses more tokens. Input totals include cache reads and writes. Guava carries the conversation history across calls. EVA starts a fresh Claude Code session per request, which can involve multiple CLI turns that resend system instructions and tool definitions.
+EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 117.2 control steps and 3.8 VLM calls on average. Guava uses 610.8 steps and 12.9 calls. The wall-time advantage holds despite higher VLM request time and token counts for EVA. The within-agent ablation below isolates the effect of executing multiple waypoints between planning calls. Input totals include cache reads and writes. Guava carries the conversation history across calls. EVA starts a fresh Claude Code session per request, which can involve multiple CLI turns that resend system instructions and tool definitions.
 
 \begin{table}[t]
     \centering
@@ -188,7 +188,7 @@ Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse exe
 \subsection{Real-Robot Experiments}
 \label{sec:real-experiments}
 
-We ran ten trials per method on each of five tasks (100 trials total). Figure~\ref{fig:real-performance} reports success with the evaluation budgets and with extended budgets. EVA scores higher on all five tasks under the evaluation budgets. Its largest gains are on drawer manipulation (85\% vs.\ 0\%) and color-matched lids (23/30 vs.\ 9/30). With the extended budget, Guava completes 2/10 drawer trials and places 15/30 lids. The logged mean execution times are 58~s for EVA and 301~s for Guava, with 1.41 and 12.6 VLM calls on average, respectively.
+We ran ten trials per method on each of five tasks (100 trials total). Figure~\ref{fig:real-performance} compares two evaluation settings. The budgeted setting uses task-specific control-step limits based on analogous LIBERO tasks. The extended setting removes the control-step limit. EVA scores higher on all five tasks in the budgeted setting. Its largest gains are on drawer manipulation (85\% vs.\ 0\%) and color-matched lids (23/30 vs.\ 9/30). With the extended budget, Guava completes 2/10 drawer trials and places 15/30 lids. Efficiency is summarized over the full set of 100 trials, including failures. Mean execution times are 58~s for EVA and 301~s for Guava, with 1.41 and 12.6 VLM calls on average, respectively.
 
 \begin{figure}[!t]
     \centering
@@ -219,7 +219,7 @@ Figure~\ref{fig:real-side-view} shows two other sequences. EVA places the red bo
 \section{Conclusion}
 \label{sec:conclusion}
 
-EVA combines metric 3D grounding from RGB-D observations with sparse action planning and a controller that executes each sequence using local feedback. In a paired LIBERO-PRO comparison with the same VLM, EVA achieves higher success and shorter episodes than Guava. The real-robot results show that the same approach can handle several types of tabletop manipulation, including tasks that require multiple transfers or recovery after a failed motion.
+EVA combines metric 3D grounding from RGB-D observations with sparse action planning and a controller that executes each sequence using local feedback. The sparse-versus-stepwise ablation shows that grouping waypoints reduces VLM calls and episode time while improving success. The paired LIBERO-PRO results show a corresponding system-level advantage over Guava. The real-robot results show that the same approach can handle several types of tabletop manipulation, including tasks that require multiple transfers or recovery after a failed motion.
 
 \end{samepage}
 
