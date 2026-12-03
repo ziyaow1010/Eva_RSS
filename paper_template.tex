@@ -33,24 +33,24 @@ Vision-language models (VLMs) can interpret diverse manipulation instructions, b
 
 \begin{figure*}[t]
     \centering
-    \scalebox{1}[0.9]{\includegraphics[width=0.7\textwidth,trim=47bp 160bp 47bp 213bp,clip]{Figures/EVA_Overview.pdf}}
+    \scalebox{1}[1]{\includegraphics[width=\textwidth]{Figures/EVA_Overview_Revised.pdf}}
     \caption{One planning round of EVA. Given the instruction to place a mug on a saucer, EVA grounds task-relevant points and regions in 3D. The VLM uses the measured geometry to plan how to approach, grasp, lift, and place the mug. The robot controller executes the resulting sequence and returns feedback for the next round.}
     \label{fig:eva-overview}
 \end{figure*}
 
 \begin{figure*}[!tbp]
     \centering
-    \includegraphics[width=0.7\textwidth]{Figures/EVA_vs_Guava_real.pdf}
+    \includegraphics[width=\textwidth]{Figures/EVA_vs_Guava_Real_Combined.pdf}
     \caption{\textbf{Real-robot color matching with EVA and Guava.} The side-view frames show the orange-lid attempt and the final state for one rollout per method.}
     \label{fig:real-lid-comparison}
 \end{figure*}
 
-\begin{figure*}[!tbp]
-    \centering
-    \includegraphics[width=.9\textwidth]{Figures/timeline.pdf}
-    \caption{\textbf{Elapsed time for the two color-matching rollouts.} Bars show the order and duration of logged stages. Totals run through task completion for EVA and through the call limit for Guava.}
-    \label{fig:real-lid-timeline}
-\end{figure*}
+% \begin{figure*}[!tbp]
+%     \centering
+%     \includegraphics[width=.9\textwidth]{Figures/timeline.pdf}
+%     \caption{\textbf{Elapsed time for the two color-matching rollouts.} Bars show the order and duration of logged stages. Totals run through task completion for EVA and through the call limit for Guava.}
+%     \label{fig:real-lid-timeline}
+% \end{figure*}
 
 \begin{table*}[!tbp]
     \centering
@@ -107,7 +107,7 @@ Vision-language models (VLMs) can interpret diverse manipulation instructions, b
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=.77\columnwidth]{Figures/EVA_Ablation_Column.pdf}
+    \includegraphics[width=.95\columnwidth]{Figures/EVA_Ablation_Column.pdf}
     \caption{\textbf{Execution and depth ablations.} Each setting uses 50 Spatial and 50 Goal episodes. VLM calls and times are averages per episode.}
     \label{fig:ablation}
 \end{figure}
@@ -136,39 +136,39 @@ Vision-language models (VLMs) can interpret diverse manipulation instructions, b
 
 \begin{figure*}[!tbp]
     \centering
-    \includegraphics[width=0.7\textwidth]{Figures/EVA_case_study.pdf}
+    \includegraphics[width=\textwidth]{Figures/EVA_case_study.pdf}
     \caption{\textbf{Drawer manipulation and recovery on the real robot.} Numbered marks project the planned 3D targets onto the initial side view. Execution frames and excerpts from the model output and controller log show how EVA opens the drawer, loads the corn, and revises the closing motion after an aborted approach. The release frame uses the wrist camera.}
     \label{fig:real-case-study}
 \end{figure*}
 
-\begin{figure*}[!tbp]
-    \centering
-    \includegraphics[width=0.7\textwidth]{Figures/EVA_real_side.pdf}
-    \caption{\textbf{Side-view rollouts of bowl stacking (top) and cup hanging (bottom).} Numbered stops from the execution log are overlaid on the initial observation, followed by side-view frames in time order.}
-    \label{fig:real-side-view}
-\end{figure*}
+% \begin{figure*}[!tbp]
+%     \centering
+%     \includegraphics[width=0.9\textwidth]{Figures/EVA_real_side.pdf}
+%     \caption{\textbf{Side-view rollouts of bowl stacking (top) and cup hanging (bottom).} Numbered stops from the execution log are overlaid on the initial observation, followed by side-view frames in time order.}
+%     \label{fig:real-side-view}
+% \end{figure*}
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=.78\columnwidth]{Figures/EVA_Real.pdf}
+    \includegraphics[width=\columnwidth]{Figures/EVA_Real.pdf}
     \caption{\textbf{Real-robot performance over five tasks.} Lid success is scored per lid, and the partial drawer trial receives half credit. Guava's extended-budget cup-hanging score is unavailable.}
     \label{fig:real-performance}
 \end{figure}
 
 \section{Introduction}
-Vision-language-action (VLA) models and world action models (WAMs) map images, video, and language instructions directly to robot actions. However, their strongest performance is typically confined to tasks, environments, and robot embodiments represented in their training or fine-tuning data. Deploying these models in unfamiliar settings remains difficult: robot datasets cover only a small fraction of real-world scenarios, and learning to predict actions from such data provides limited supervision for generalizing to novel scenes and instructions. General-purpose vision-language models (VLMs) offer a different source of generalization. Pretrained on large-scale image-text corpora, they can recognize objects in unstructured scenes, interpret open-ended user goals, and reason about task structure. Recent work has coupled VLMs with perception and control tools, showing that VLM agents can outperform VLA and WAM baselines on zero-shot manipulation benchmarks. These results point toward robotic systems capable of handling new everyday tasks without collecting demonstrations or training a new policy for each deployment.
+Vision-language-action (VLA) models and world action models (WAMs) map images, video, and language instructions directly to robot actions. However, their strongest performance is typically confined to tasks, environments, and robot embodiments represented in their training or fine-tuning data. Deploying these models in unfamiliar settings remains difficult: robot datasets cover only a small fraction of real-world scenarios, and learning to predict actions from such data provides limited generalization to unseen scenes and instructions. General-purpose vision-language models (VLMs) offer a different source of generalization. Pretrained on large-scale image-text data, they can recognize objects in unstructured scenes and reason about complex tasks. Recent work has harnessed VLM agents with perception and control tools, showing that VLMs can outperform VLA and WAM baselines on zero-shot manipulation benchmarks. 
+% These results point toward robotic systems capable of handling new everyday tasks without collecting demonstrations or training a new policy for each deployment.
 
-Despite these gains in generalization, VLM agents remain too slow for many routine manipulation tasks. This latency stems from two bottlenecks. First, each VLM call is computationally expensive: the model reasons about the scene and autoregressively generates natural-language commands or executable code one token at a time, so even a simple arm movement can require a long inference pass. Second, while VLMs can reason about high-level task requirements, they lack the metric 3D spatial information needed to plan multiple motions in advance. Existing VLM agents typically compensate for this gap with a stepwise loop: observing the scene, executing a short motion, and querying the model again to decide the next step. Although this stepwise loop provides useful closed-loop feedback when the environment changes unexpectedly, many manipulation workspaces remain largely static during execution. In such settings, the robot repeatedly idles while waiting for the VLM, even when the model can already determine several subsequent motions from the initial observation.
+Despite these gains in generalization, VLM agents remain too slow for many routine manipulation tasks. This latency comes from two bottlenecks. First, each VLM call is computationally expensive: the model reasons about the scene and autoregressively generates language commands or executable code, so even a simple arm movement can require a long inference pass. Second, while VLMs can reason about high-level task requirements, they lack the metric 3D spatial information needed to plan multiple motions. Existing VLM agents typically compensate for this gap with a stepwise loop: observing the scene, executing a short motion, and querying the model again to decide the next step. In such settings, the robot repeatedly idles while waiting for the VLM, even when the model can already determine several subsequent motions from the initial observation. Given this limitation, we hypothesize that \textbf{metric 3D geometry bridges the gap between 2D perception and 3D robot control, enabling more accurate end-effector poses, and that planning a sparse sequence of actions in a single round reduces VLM calls and speeds up manipulation.}
 
-We introduce EVA, a vision-language agent that combines depth-based 3D grounding with sparse action planning. Our system design is inspired by how humans use vision to guide everyday reaching and manipulation: to pick up a cup, a person estimates where the cup is and how the hand should approach it, then moves the arm toward the target while making local adjustments along the way. EVA adopts this separation between high-level pose specification and low-level motion execution. Given a 2D image and a task instruction, the VLM identifies task-relevant points or object regions. Geometric tools then combine these 2D annotations with depth measured by a depth camera or estimated from images to recover the metric 3D positions and local geometry of those regions in the robot's coordinate frame. Using these 3D measurements, the VLM plans a sparse action sequence consisting of an ordered set of target end-effector poses, such as approach, grasp, and lift poses. The robot controller executes this sparse action sequence as a single unit using inverse kinematics and local feedback, and then returns the execution outcome to the agent. Because the agent acquires the required metric 3D geometry before the robot moves, a single planning round can specify multiple motions, substantially reducing the time the robot spends waiting for VLM calls.
-
-This division of labor reduces the burden on the VLM while preserving its zero-shot generalization. Rather than forcing the VLM to regress 3D coordinates directly, EVA keeps visual reasoning within the 2D image space where VLMs are trained and delegates 3D reconstruction to geometric tools. At the same time, delegating continuous motion between target poses to the robot controller amortizes VLM inference latency across multiple motions per planning round, allowing the robot to move continuously instead of pausing after every short step. In simulation, EVA achieves a zero-shot success rate of \rule{1cm}{0.4pt}\% on LIBERO. On a physical robot, EVA executes multi-stage tabletop tasks and revises its plan when a motion fails.
+We introduce EVA, a vision-language agent that \textbf{combines depth-based 3D grounding with sparse action planning.} Our system design is inspired by how humans use vision to guide everyday reaching and manipulation: to pick up a cup, a person estimates where the cup is and how the hand should approach it, then moves the arm toward the target while making local adjustments along the way. EVA adopts this separation between high-level pose specification and low-level motion execution. EVA first reconstructs a metric 3D representation of the scene using depth measured by a camera or estimated from images. Given the RGB image, the 3D scene geometry, and the instruction, the VLM then identifies task-relevant points and regions and plans a sparse sequence of end-effector poses. Using these 3D measurements, the VLM plans a sparse action sequence consisting of an ordered set of target end-effector poses, such as approach, grasp, and lift poses. The robot controller executes this sparse action sequence using inverse kinematics and local feedback, and then returns the execution outcome to the agent. A single planning round can specify multiple motions, substantially reducing the time the robot spends waiting for repeated VLM calls.
+On LIBERO-PRO, EVA improves task success by 18.8 percentage points over a state-of-the-art stepwise VLM agent and finishes sooner on scenes both agents solve. On a physical robot, EVA scores higher across all five tasks, cuts average trial time by 81\%, and makes only $1/9$ VLM calls, compared to our baseline.
 
 Our contributions are as follows:
 \begin{itemize}
     \item We present a depth-based 3D grounding method that converts 2D task-relevant points and regions identified by a VLM into metric 3D geometry in the robot's coordinate frame for manipulation planning.
-    \item We develop a sparse action planning and execution framework that enables a VLM to specify a sparse action sequence in a single planning round and delegates continuous execution between target poses to the robot controller.
-    \item We evaluate EVA on the LIBERO benchmark and a physical robot, measuring zero-shot task success and end-to-end execution time. Controlled ablations isolate the individual effects of depth-based 3D grounding and sparse action execution on task success and VLM waiting time.
+    \item We develop a sparse action planning and execution method that enables a VLM to specify a sparse action sequence in a single planning round and delegates continuous execution between poses to the robot controller.
+    \item Compared with a state-of-the-art stepwise VLM agent, EVA improves LIBERO-PRO success by 18.8 percentage points and cuts mean episode time by 60\% on scenes both agents solve. On a physical robot, EVA scores higher across all five tasks and cuts mean trial time by 81\%.
 \end{itemize}
 
 
@@ -242,7 +242,7 @@ Figure~\ref{fig:real-lid-comparison} shows one lid-matching trial per method. EV
 
 \paragraph{Multi-stage execution and recovery} In Fig.~\ref{fig:real-case-study}, EVA measures the handle and drawer front. It uses the handle midpoint for the grasp and the front-face normal for the pull. After opening the drawer, EVA turns the corn across the opening to fit it inside. When the first closing approach fails, the execution log identifies the waypoint that was not reached. EVA replans the approach and pushes below the handle to close the drawer.
 
-Figure~\ref{fig:real-side-view} shows two other sequences. EVA places the red bowl on the purple bowl before adding the blue bowl. In the cup-hanging task, it guides the handle onto a peg before releasing the cup.
+% Figure~\ref{fig:real-side-view} shows two other sequences. EVA places the red bowl on the purple bowl before adding the blue bowl. In the cup-hanging task, it guides the handle onto a peg before releasing the cup.
 
 \begin{samepage}
 \section{Conclusion}
