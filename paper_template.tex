@@ -80,7 +80,7 @@ For the mug task, the VLM can plan an approach pose clear of the handle, a grasp
 
 \subsection{Execution and Replanning}
 
-The controller moves the end effector through the waypoints in order and applies the gripper commands. It records whether each target was reached, whether motion stalled, and the measured finger gap after closing or while carrying an object. A waypoint can specify when to stop the sequence, for example if the gripper closes on nothing and the remaining poses depend on a successful grasp. After execution, the VLM receives the before-and-after images, the updated geometry table, and the execution log. It uses this feedback to check the task outcome or plan a correction. The controller thus handles feedback during motion, while the VLM replans between sparse action sequences.
+The controller moves the end effector through the waypoints in order and applies the gripper commands. It records whether each target was reached, whether motion stalled, and the measured finger gap after closing or while carrying an object. A waypoint can specify when to stop the sequence if the gripper closes on nothing and the remaining poses depend on a successful grasp. After execution, the VLM receives the before-and-after images, the updated geometry table, and the execution log. It uses this feedback to check the outcome of the task or plan a correction. The controller thus handles feedback, while the VLM replans the next sparse action sequence.
 
 % \section{Implementation of EVA}
 % \label{sec:implementation}
@@ -209,14 +209,14 @@ EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 11
 
 \begin{figure*}[!t]
     \centering
-    \includegraphics[width=0.9\textwidth]{Figures/EVA_real_side.pdf}
+    \includegraphics[width=\textwidth]{Figures/EVA_real_side.pdf}
     \caption{\textbf{Side-view rollouts of bowl stacking (top) and cup hanging (bottom).} Numbered stops from the execution log are overlaid on the initial observation, followed by side-view frames in time order.}
     \label{fig:real-side-view}
 \end{figure*}
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=.95\columnwidth]{Figures/EVA_Ablation_Column.pdf}
+    \includegraphics[width=\columnwidth]{Figures/EVA_Ablation_Column.pdf}
     \caption{\textbf{Execution and depth ablations.} Each setting uses 50 Spatial and 50 Goal episodes. VLM calls and times are averages per episode.}
     \label{fig:ablation}
 \end{figure}
@@ -246,7 +246,7 @@ Figure~\ref{fig:real-side-view} shows two other sequences. EVA places the red bo
 \section{Conclusion}
 \label{sec:conclusion}
 
-EVA combines metric 3D grounding from RGB-D observations with sparse action planning and a controller that executes each sequence using local feedback. The sparse-versus-stepwise ablation shows that grouping waypoints reduces VLM calls and episode time while improving success. The paired LIBERO-PRO results show a corresponding system-level advantage over Guava. The real-robot results show that the same approach can handle several types of tabletop manipulation, including tasks that require multiple transfers or recovery after a failed motion.
+EVA combines metric 3D grounding, sparse action planning, and feedback-based control for robotic manipulation. Metric geometry lets the VLM plan several motions in one round, and the controller executes them with local feedback. Across simulation and real-robot experiments, EVA achieves higher task success while completing tasks faster and making fewer VLM calls. These results show how grounding and execution can work together to make VLM agents more effective and efficient. Future work will distill EVA’s planning capabilities into a lightweight VLM to reduce inference latency and support on-device deployment.
 
 \end{samepage}
 
