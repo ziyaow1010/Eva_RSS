@@ -33,10 +33,127 @@ Vision-language models (VLMs) can interpret diverse manipulation instructions, b
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=1\textwidth]{Figures/EVA_Overview_Revised.pdf}
+    \scalebox{1}[0.9]{\includegraphics[width=0.7\textwidth,trim=47bp 160bp 47bp 213bp,clip]{Figures/EVA_Overview.pdf}}
     \caption{One planning round of EVA. Given the instruction to place a mug on a saucer, EVA grounds task-relevant points and regions in 3D. The VLM uses the measured geometry to plan how to approach, grasp, lift, and place the mug. The robot controller executes the resulting sequence and returns feedback for the next round.}
     \label{fig:eva-overview}
 \end{figure*}
+
+\begin{figure*}[!tbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Figures/EVA_vs_Guava_real.pdf}
+    \caption{\textbf{Real-robot color matching with EVA and Guava.} The side-view frames show the orange-lid attempt and the final state for one rollout per method.}
+    \label{fig:real-lid-comparison}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+    \centering
+    \includegraphics[width=.9\textwidth]{Figures/timeline.pdf}
+    \caption{\textbf{Elapsed time for the two color-matching rollouts.} Bars show the order and duration of logged stages. Totals run through task completion for EVA and through the call limit for Guava.}
+    \label{fig:real-lid-timeline}
+\end{figure*}
+
+\begin{table*}[!tbp]
+    \centering
+    \small
+    \caption{\textbf{Transfer to LIBERO-Plus and LIBERO-PRO.} Success rates (\%). Published VLA and WAM checkpoints were trained on standard LIBERO. Results are from Fei et al.~\cite{fei2025liberoplus} (OpenVLA and OpenVLA-OFT on Plus), Xin et al.~\cite{xin2026prismwam} (Fast-WAM, OpenWAM, and PrismWAM), and Zhao et al.~\cite{zhao2026sanarobot} (remaining results). PRO Mean gives equal weight to the four displayed perturbations and excludes environment changes. $^{\dagger}$EVA uses 2,016 stratified Plus episodes and 4,000 PRO episodes. Its PRO rates weight the four base suites equally within each perturbation. The published rows follow their respective evaluation protocols.}
+    \label{tab:libero-perturbations}
+    \renewcommand{\arraystretch}{0.95}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+        \toprule
+        & & LIBERO-Plus & \multicolumn{5}{c}{LIBERO-PRO} \\
+        \cmidrule(lr){3-3}\cmidrule(l){4-8}
+        Method & Policy type & Overall & Object & Position & Semantic & Task & Mean \\
+        \midrule
+        OpenVLA & VLA & 15.60 & 93.00 & 0.00 & 97.25 & 0.00 & 47.56 \\
+        OpenVLA-OFT & VLA & 69.60 & 27.63 & 5.75 & 59.00 & 0.63 & 23.25 \\
+        $\pi_{0.5}$ & VLA & 84.40 & 96.00 & 20.75 & 95.75 & 0.75 & 53.31 \\
+        Fast-WAM & WAM & 52.56 & 73.00 & 0.05 & 82.90 & 14.90 & 42.71 \\
+        Cosmos Policy & WAM & 82.20 & -- & -- & -- & -- & -- \\
+        OpenWAM-$\alpha$ & WAM & 68.79 & 84.45 & 26.10 & 95.95 & 25.25 & 57.94 \\
+        PrismWAM & WAM & 79.44 & 88.65 & 6.55 & 98.55 & 23.45 & 54.30 \\
+        SANA-Robot-AR & WAM & 94.00 & 88.95 & 47.65 & 98.10 & 37.65 & 68.09 \\
+        \midrule
+        \textbf{EVA}$^{\dagger}$ & VLM agent & 77.38 & 72.50 & 73.65 & 82.75 & 79.15 & 77.01 \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}
+
+\begin{table*}[!tbp]
+    \centering
+    \small
+    \caption{\textbf{VLM agents on LIBERO-PRO.} Success rates (\%). O, G, and S denote Object, Goal, and Spatial. Published rows use the source papers' protocols. Matched results use 50 trials per task and the standard suite-specific control-step limits. Native cap uses Guava's limit of 25 action decisions. The CaP-Agent0 overall rate averages the six values in its appendix.}
+    \label{tab:libero-pro}
+    \renewcommand{\arraystretch}{0.95}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrrrrrr@{}}
+        \toprule
+        & & & \multicolumn{4}{c}{Position perturbations} & \multicolumn{4}{c}{Task perturbations} \\
+        \cmidrule(lr){4-7}\cmidrule(l){8-11}
+        Agent & Backbone & Evaluation & O & G & S & Mean & O & G & S & Mean \\
+        \midrule
+        CaP-Agent0~\cite{fu2026capx} & Original setup & Published & \multicolumn{8}{c}{18.0 overall (3,000 episodes)} \\
+        CaPtain~\cite{fan2026captain} & CaPtain-4B & Published & \multicolumn{8}{c}{78.5 overall (600 episodes, final-state success)} \\
+        \midrule
+        Guava~\cite{liu2026guava} & Guava-4B & Published & 60.0 & 39.0 & 25.0 & 41.0 & 60.0 & 38.0 & 26.0 & 41.0 \\
+        & Qwen3.5-4B & Published & 13.0 & 3.0 & 0.0 & 6.0 & 10.0 & 0.0 & 0.0 & 3.0 \\
+        & GPT-5.4 & Published & 61.0 & 44.0 & 29.0 & 45.0 & 57.0 & 47.0 & 26.0 & 44.0 \\
+        & Opus 5.5 & Native cap & 76.2 & 52.0 & 66.0 & 64.7 & 59.6 & 52.4 & 80.0 & 64.0 \\
+        & Opus 5.5 & Matched & 0.0 & 0.2 & 0.0 & 0.1 & 0.0 & 0.4 & 0.0 & 0.1 \\
+        \midrule
+        \textbf{EVA} & Qwen3.5-4B & Matched & 70.4 & 32.4 & 54.4 & 52.4 & 71.4 & 33.4 & 65.2 & 56.7 \\
+        & Opus 5.5 & Matched & 91.6 & 71.4 & 72.6 & 78.5 & 98.2 & 80.0 & 85.4 & 87.9 \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.77\columnwidth]{Figures/EVA_Ablation_Column.pdf}
+    \caption{\textbf{Execution and depth ablations.} Each setting uses 50 Spatial and 50 Goal episodes. VLM calls and times are averages per episode.}
+    \label{fig:ablation}
+\end{figure}
+
+\begin{table}[t]
+    \centering
+    \small
+    \caption{\textbf{Efficiency on LIBERO-PRO with Opus 5.5.} Values are means over the 1,713 episode pairs solved by both agents. Speedup is the ratio of mean episode times.}
+    \label{tab:libero-pro-efficiency}
+    \renewcommand{\arraystretch}{0.95}
+    \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+        \toprule
+        Metric & Guava & EVA \\
+        \midrule
+        Episode wall time (s) $\downarrow$ & 350.2 & 139.9 \\
+        VLM request time (s) $\downarrow$ & 29.0 & 87.3 \\
+        Control steps to first success $\downarrow$ & 610.8 & 117.2 \\
+        VLM calls $\downarrow$ & 12.9 & 3.8 \\
+        Input tokens & 106,438 & 119,470 \\
+        Output tokens & 2,212 & 7,519 \\
+        \midrule
+        Speedup (Guava/EVA) & \multicolumn{2}{c}{$2.50\times$} \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
+\begin{figure*}[!tbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Figures/EVA_case_study.pdf}
+    \caption{\textbf{Drawer manipulation and recovery on the real robot.} Numbered marks project the planned 3D targets onto the initial side view. Execution frames and excerpts from the model output and controller log show how EVA opens the drawer, loads the corn, and revises the closing motion after an aborted approach. The release frame uses the wrist camera.}
+    \label{fig:real-case-study}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Figures/EVA_real_side.pdf}
+    \caption{\textbf{Side-view rollouts of bowl stacking (top) and cup hanging (bottom).} Numbered stops from the execution log are overlaid on the initial observation, followed by side-view frames in time order.}
+    \label{fig:real-side-view}
+\end{figure*}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.78\columnwidth]{Figures/EVA_Real.pdf}
+    \caption{\textbf{Real-robot performance over five tasks.} Lid success is scored per lid, and the partial drawer trial receives half credit. Guava's extended-budget cup-hanging score is unavailable.}
+    \label{fig:real-performance}
+\end{figure}
 
 \section{Introduction}
 Vision-language-action (VLA) models and world action models (WAMs) map images, video, and language instructions directly to robot actions. However, their strongest performance is typically confined to tasks, environments, and robot embodiments represented in their training or fine-tuning data. Deploying these models in unfamiliar settings remains difficult: robot datasets cover only a small fraction of real-world scenarios, and learning to predict actions from such data provides limited supervision for generalizing to novel scenes and instructions. General-purpose vision-language models (VLMs) offer a different source of generalization. Pretrained on large-scale image-text corpora, they can recognize objects in unstructured scenes, interpret open-ended user goals, and reason about task structure. Recent work has coupled VLMs with perception and control tools, showing that VLM agents can outperform VLA and WAM baselines on zero-shot manipulation benchmarks. These results point toward robotic systems capable of handling new everyday tasks without collecting demonstrations or training a new policy for each deployment.
@@ -53,6 +170,7 @@ Our contributions are as follows:
     \item We develop a sparse action planning and execution framework that enables a VLM to specify a sparse action sequence in a single planning round and delegates continuous execution between target poses to the robot controller.
     \item We evaluate EVA on the LIBERO benchmark and a physical robot, measuring zero-shot task success and end-to-end execution time. Controlled ablations isolate the individual effects of depth-based 3D grounding and sparse action execution on task success and VLM waiting time.
 \end{itemize}
+
 
 \section{Method}
 \label{sec:method}
@@ -74,6 +192,7 @@ For the mug task, the VLM can plan an approach pose clear of the handle, a grasp
 \subsection{Execution and Replanning}
 
 The controller moves the end effector through the waypoints in order and applies the gripper commands. It records whether each target was reached, whether motion stalled, and the measured finger gap after closing or while carrying an object. A waypoint can specify when to stop the sequence, for example if the gripper closes on nothing and the remaining poses depend on a successful grasp. After execution, the VLM receives the before-and-after images, the updated geometry table, and the execution log. It uses this feedback to check the task outcome or plan a correction. The controller thus handles feedback during motion, while the VLM replans between sparse action sequences.
+
 
 % \section{Implementation of EVA}
 % \label{sec:implementation}
@@ -101,135 +220,25 @@ EVA solves 89.7\% of 2,000 standard LIBERO episodes with fixed VLM weights and w
 \subsection{Transfer to LIBERO-Plus and LIBERO-PRO}
 Table~\ref{tab:libero-perturbations} compares transfer to LIBERO-Plus and LIBERO-PRO. The published baselines use LIBERO-trained checkpoints and follow their source protocols. EVA uses a stratified LIBERO-Plus subset and weights the four base suites equally within each LIBERO-PRO perturbation.
 
-\begin{table*}[!t]
-    \centering
-    \small
-    \caption{\textbf{Transfer to LIBERO-Plus and LIBERO-PRO.} Success rates (\%). Published VLA and WAM checkpoints were trained on standard LIBERO. Results are from Fei et al.~\cite{fei2025liberoplus} (OpenVLA and OpenVLA-OFT on Plus), Xin et al.~\cite{xin2026prismwam} (Fast-WAM, OpenWAM, and PrismWAM), and Zhao et al.~\cite{zhao2026sanarobot} (remaining results). PRO Mean gives equal weight to the four displayed perturbations and excludes environment changes. $^{\dagger}$EVA uses 2,016 stratified Plus episodes and 4,000 PRO episodes. Its PRO rates weight the four base suites equally within each perturbation. The published rows follow their respective evaluation protocols.}
-    \label{tab:libero-perturbations}
-    \renewcommand{\arraystretch}{0.95}
-    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
-        \toprule
-        & & LIBERO-Plus & \multicolumn{5}{c}{LIBERO-PRO} \\
-        \cmidrule(lr){3-3}\cmidrule(l){4-8}
-        Method & Policy type & Overall & Object & Position & Semantic & Task & Mean \\
-        \midrule
-        OpenVLA & VLA & 15.60 & 93.00 & 0.00 & 97.25 & 0.00 & 47.56 \\
-        OpenVLA-OFT & VLA & 69.60 & 27.63 & 5.75 & 59.00 & 0.63 & 23.25 \\
-        $\pi_{0.5}$ & VLA & 84.40 & 96.00 & 20.75 & 95.75 & 0.75 & 53.31 \\
-        Fast-WAM & WAM & 52.56 & 73.00 & 0.05 & 82.90 & 14.90 & 42.71 \\
-        Cosmos Policy & WAM & 82.20 & -- & -- & -- & -- & -- \\
-        OpenWAM-$\alpha$ & WAM & 68.79 & 84.45 & 26.10 & 95.95 & 25.25 & 57.94 \\
-        PrismWAM & WAM & 79.44 & 88.65 & 6.55 & 98.55 & 23.45 & 54.30 \\
-        SANA-Robot-AR & WAM & 94.00 & 88.95 & 47.65 & 98.10 & 37.65 & 68.09 \\
-        \midrule
-        \textbf{EVA}$^{\dagger}$ & VLM agent & 77.38 & 72.50 & 73.65 & 82.75 & 79.15 & 77.01 \\
-        \bottomrule
-    \end{tabular*}
-\end{table*}
-
 \subsection{Comparison with VLM Agents}
 Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on LIBERO-PRO~\cite{zhou2025liberopro}. For the paired Opus~5.5 comparison, both agents use the same 3,000 initial scenes (500 per condition). An episode counts as successful if it satisfies the benchmark goal predicate at any step within the evaluation budget. EVA uses the standard control-step limits of 280 for Object, 300 for Goal, and 220 for Spatial. We score Guava both under its native cap of 25 action decisions and within these same control-step limits.
 
-\begin{table*}[!t]
-    \centering
-    \small
-    \caption{\textbf{VLM agents on LIBERO-PRO.} Success rates (\%). O, G, and S denote Object, Goal, and Spatial. Published rows use the source papers' protocols. Matched results use 50 trials per task and the standard suite-specific control-step limits. Native cap uses Guava's limit of 25 action decisions. The CaP-Agent0 overall rate averages the six values in its appendix.}
-    \label{tab:libero-pro}
-    \renewcommand{\arraystretch}{0.95}
-    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrrrrrr@{}}
-        \toprule
-        & & & \multicolumn{4}{c}{Position perturbations} & \multicolumn{4}{c}{Task perturbations} \\
-        \cmidrule(lr){4-7}\cmidrule(l){8-11}
-        Agent & Backbone & Evaluation & O & G & S & Mean & O & G & S & Mean \\
-        \midrule
-        CaP-Agent0~\cite{fu2026capx} & Original setup & Published & \multicolumn{8}{c}{18.0 overall (3,000 episodes)} \\
-        CaPtain~\cite{fan2026captain} & CaPtain-4B & Published & \multicolumn{8}{c}{78.5 overall (600 episodes, final-state success)} \\
-        \midrule
-        Guava~\cite{liu2026guava} & Guava-4B & Published & 60.0 & 39.0 & 25.0 & 41.0 & 60.0 & 38.0 & 26.0 & 41.0 \\
-        & Qwen3.5-4B & Published & 13.0 & 3.0 & 0.0 & 6.0 & 10.0 & 0.0 & 0.0 & 3.0 \\
-        & GPT-5.4 & Published & 61.0 & 44.0 & 29.0 & 45.0 & 57.0 & 47.0 & 26.0 & 44.0 \\
-        & Opus 5.5 & Native cap & 76.2 & 52.0 & 66.0 & 64.7 & 59.6 & 52.4 & 80.0 & 64.0 \\
-        & Opus 5.5 & Matched & 0.0 & 0.2 & 0.0 & 0.1 & 0.0 & 0.4 & 0.0 & 0.1 \\
-        \midrule
-        \textbf{EVA} & Qwen3.5-4B & Matched & 70.4 & 32.4 & 54.4 & 52.4 & 71.4 & 33.4 & 65.2 & 56.7 \\
-        & Opus 5.5 & Matched & 91.6 & 71.4 & 72.6 & 78.5 & 98.2 & 80.0 & 85.4 & 87.9 \\
-        \bottomrule
-    \end{tabular*}
-\end{table*}
-
 EVA succeeds in 2,496 of 3,000 episodes (83.2\%), compared with 1,931 (64.4\%) for Guava under its native cap, a gain of 18.8 percentage points. Guava averages 1,154 control steps per episode under its native cap. Only 3 episodes (0.1\%) reach the goal within the standard step limits. Among Guava's successful episodes, the median step of first success ranges from 362 to 874 across the six conditions.
-
-\begin{figure*}[!t]
-    \centering
-    \includegraphics[width=0.94\textwidth]{Figures/EVA_vs_Guava_Real_Combined.pdf}
-    \caption{\textbf{Real-robot color matching with EVA and Guava.} The side-view frames show the orange-lid attempt and the final state. Bars show the order and duration of logged stages through task completion for EVA and the call limit for Guava.}
-    \label{fig:real-lid-comparison}
-\end{figure*}
-
-\begin{figure*}[!t]
-    \centering
-    \includegraphics[width=0.9\textwidth]{Figures/EVA_case_study.pdf}
-    \caption{\textbf{Drawer manipulation and recovery on the real robot.} Numbered marks project the planned 3D targets onto the initial side view. Execution frames and excerpts from the model output and controller log show how EVA opens the drawer, loads the corn, and revises the closing motion after an aborted approach. The release frame uses the wrist camera.}
-    \label{fig:real-case-study}
-\end{figure*}
-
-\begin{figure*}[!t]
-    \centering
-    \includegraphics[width=0.9\textwidth]{Figures/EVA_real_side.pdf}
-    \caption{\textbf{Side-view rollouts of bowl stacking (top) and cup hanging (bottom).} Numbered stops from the execution log are overlaid on the initial observation, followed by side-view frames in time order.}
-    \label{fig:real-side-view}
-\end{figure*}
 
 \subsection{Efficiency on LIBERO-PRO}
 Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava with Opus~5.5 on the 1,713 paired episodes that both agents solve under their respective budgets (the standard control-step limits for EVA and the native cap for Guava). Episode time is the full elapsed time from start to termination. Control steps are counted through the first successful state, excluding the 10 initial settling steps.
-
-\begin{table}[!htbp]
-    \centering
-    \small
-    \caption{\textbf{Efficiency on LIBERO-PRO with Opus 5.5.} Values are means over the 1,713 episode pairs solved by both agents. Speedup is the ratio of mean episode times.}
-    \label{tab:libero-pro-efficiency}
-    \renewcommand{\arraystretch}{0.95}
-    \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
-        \toprule
-        Metric & Guava & EVA \\
-        \midrule
-        Episode wall time (s) $\downarrow$ & 350.2 & 139.9 \\
-        VLM request time (s) $\downarrow$ & 29.0 & 87.3 \\
-        Control steps to first success $\downarrow$ & 610.8 & 117.2 \\
-        VLM calls $\downarrow$ & 12.9 & 3.8 \\
-        Input tokens & 106,438 & 119,470 \\
-        Output tokens & 2,212 & 7,519 \\
-        \midrule
-        Speedup (Guava/EVA) & \multicolumn{2}{c}{$2.50\times$} \\
-        \bottomrule
-    \end{tabular*}
-\end{table}
 
 EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 117.2 control steps and 3.8 VLM calls on average. Guava uses 610.8 steps and 12.9 calls. The wall-time advantage holds despite higher VLM request time and token counts for EVA. The within-agent ablation below isolates the effect of executing multiple waypoints between planning calls. Input totals include cache reads and writes. Guava carries the conversation history across calls. EVA starts a fresh Claude Code session per request, which can involve multiple CLI turns that resend system instructions and tool definitions.
 
 \subsection{Ablation Study}
 Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average. Spatial/Goal success counts are 40/42 for Sparse, 33/36 for Stepwise, 40/43 for ground-truth depth, and 40/42 for FoundationStereo (50 trials per suite).
 
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.9\columnwidth]{Figures/EVA_Ablation_Column.pdf}
-    \caption{\textbf{Execution and depth ablations.} Each setting uses 50 Spatial and 50 Goal episodes. VLM calls and times are averages per episode.}
-    \label{fig:ablation}
-\end{figure}
-
 \subsection{Real-Robot Experiments}
 \label{sec:real-experiments}
 
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.98\columnwidth]{Figures/EVA_Real.pdf}
-    \caption{\textbf{Real-robot performance over five tasks.} Lid success is scored per lid, and the partial drawer trial receives half credit. Guava's extended-budget cup-hanging score is unavailable.}
-    \label{fig:real-performance}
-\end{figure}
-
 We ran ten trials per method on each of five tasks (100 trials total). Figure~\ref{fig:real-performance} compares two evaluation settings. The budgeted setting uses task-specific control-step limits based on analogous LIBERO tasks. The extended setting removes the control-step limit. EVA scores higher on all five tasks in the budgeted setting. Its largest gains are on drawer manipulation (85\% vs.\ 0\%) and color-matched lids (23/30 vs.\ 9/30). With the extended budget, Guava completes 2/10 drawer trials and places 15/30 lids. Efficiency is summarized over the full set of 100 trials, including failures. Mean execution times are 58~s for EVA and 301~s for Guava, with 1.41 and 12.6 VLM calls on average, respectively.
 
-Figure~\ref{fig:real-lid-comparison} shows one lid-matching trial per method. EVA plans the three transfers together and caps all three cups in 87.19~s using three VLM calls. Guava repeatedly interleaves perception, inference, and execution. It reaches its 25-call limit after 203.45~s with no cup capped. The timeline shows the timing of the stages.
+Figure~\ref{fig:real-lid-comparison} shows one lid-matching trial per method. EVA plans the three transfers together and caps all three cups in 87.19~s using three VLM calls. Guava repeatedly interleaves perception, inference, and execution. It reaches its 25-call limit after 203.45~s with no cup capped. Figure~\ref{fig:real-lid-timeline} shows the timing of the stages.
 
 \paragraph{Multi-stage execution and recovery} In Fig.~\ref{fig:real-case-study}, EVA measures the handle and drawer front. It uses the handle midpoint for the grasp and the front-face normal for the pull. After opening the drawer, EVA turns the corn across the opening to fit it inside. When the first closing approach fails, the execution log identifies the waypoint that was not reached. EVA replans the approach and pushes below the handle to close the drawer.
 
