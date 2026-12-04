@@ -81,9 +81,7 @@ Our contributions are as follows:
 
 \section{Related Work}
 
-Guava~\cite{liu2026guava} alternates model decisions with the execution of semantic actions. CaP-X and CaPtain~\cite{fu2026capx,fan2026captain} let agents write programs that call perception and motion primitives. EVA uses measured 3D geometry to specify several ordered end-effector poses per planning round and delegates motion between them to the controller.
-
-MOKA~\cite{fang2024moka} uses marked images and depth to ground keypoints and waypoints. VoxPoser uses 3D value maps, while CoPa and ReKep derive poses from geometric constraints~\cite{huang2023voxposer,huang2024copa,huang2025rekep}. Recent work predicts 3D waypoints from multiple views, uses 3D paths to guide a downstream policy, or trains the VLM to reason in 3D~\cite{huang2026threeway,ma2026generalvla,qi2026robo3d}. EVA queries metric geometry from RGB-D and directly specifies the target poses and their execution order.
+VoxPoser~\cite{huang2023voxposer} grounds language in 3D value maps, and MOKA~\cite{fang2024moka} selects keypoints and waypoints on marked images. CoPa and ReKep~\cite{huang2024copa,huang2025rekep} derive end-effector poses from geometric constraints. GeneralVLA~\cite{ma2026generalvla} uses a 3D path to guide a learned controller, while CaP-X~\cite{fu2026capx} has the agent write code that calls robot primitives and Guava~\cite{liu2026guava} interleaves model decisions with semantic actions. More recently, 3DWay~\cite{huang2026threeway} reconstructs waypoints from multiple views, CaPtain~\cite{fan2026captain} post-trains a coding agent, and Robo3D-VLM~\cite{qi2026robo3d} trains the VLM to reason directly in 3D. EVA uses geometry measured from RGB-D to specify an ordered sequence of key end-effector poses in one planning round, then executes the sequence with local feedback to reduce VLM calls and episode time.
 
 \section{Method}
 \label{sec:method}
