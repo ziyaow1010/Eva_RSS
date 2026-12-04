@@ -270,7 +270,7 @@ Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse exe
 \section{Conclusion}
 \label{sec:conclusion}
 
-EVA combines metric 3D grounding, sparse action planning, and feedback-based control for robotic manipulation. Metric geometry lets the VLM plan several motions in one round, and the controller executes them with local feedback. In paired LIBERO-PRO trials and on the real robot, EVA achieves higher success than Guava while reducing episode time and VLM calls. These results show how grounding and execution can work together to make VLM agents more effective and efficient. Future work will distill EVA’s planning capabilities into a lightweight VLM to reduce inference latency and support on-device deployment.
+EVA combines metric 3D grounding, sparse action planning, and feedback-based control for robotic manipulation. Metric geometry lets the VLM plan several motions in one round, and the controller executes them with local feedback. In paired LIBERO-PRO trials and on the real robot, EVA achieves higher success than Guava while reducing episode time and VLM calls. These results show how grounding and execution can work together to make VLM agents more effective and efficient. EVA's gains on LIBERO-PRO are largest under position and task perturbations, where changes in the scene or instruction can require different poses or a different action order. Future work will distill EVA’s planning capabilities into a lightweight VLM to reduce inference latency and support on-device deployment. We will train the lightweight planner on EVA rollout traces and test whether it preserves task success while reducing VLM request time.
 
 \end{samepage}
 
