@@ -237,22 +237,12 @@ EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 11
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\columnwidth]{Figures/EVA_Ablation_Column.pdf}
-    \caption{\textbf{Execution and depth ablations.} Each setting uses 50 Spatial and 50 Goal episodes. VLM calls and times are averages per episode.}
-    \label{fig:ablation}
-\end{figure}
-
-\subsection{Ablation Study}
-Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo~\cite{wen2025foundationstereo} depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average. Spatial/Goal success counts are 40/42 for Sparse, 33/36 for Stepwise, 40/43 for ground-truth depth, and 40/42 for FoundationStereo (50 trials per suite).
-
-\begin{figure}[!htbp]
-    \centering
     \includegraphics[width=\columnwidth]{Figures/EVA_Real.pdf}
     \caption{\textbf{Real-robot performance over five tasks.} Lid success is scored per lid, and the partial drawer trial receives half credit. Guava's extended-budget cup-hanging score is unavailable.}
     \label{fig:real-performance}
 \end{figure}
 
-\subsection{Real-Robot Experiments}  \gs{Maybe move this sec earlier?}
+\subsection{Real-Robot Experiments}
 \label{sec:real-experiments}
 
 We use a UFACTORY xArm 850 with a parallel-jaw gripper and two Intel RealSense D435 cameras, one fixed and one wrist-mounted. We register the fixed camera to the robot base using the wrist camera and shared tabletop objects. We ran 20 trials per method on each of five tasks (100 trials per method). Figure~\ref{fig:real-performance} compares two evaluation settings. The budgeted setting uses task-specific control-step limits based on analogous LIBERO tasks. The extended setting removes the control-step limit. EVA scores higher on all five tasks in the budgeted setting. Its largest gains are on drawer manipulation (85\% vs.\ 0\%) and color-matched lids (23/30 vs.\ 9/30). With the extended budget, Guava completes 2/10 drawer trials and places 15/30 lids. Including failed trials, mean execution times are 58~s for EVA and 301~s for Guava, with 1.41 and 12.6 VLM calls on average, respectively.
@@ -262,6 +252,16 @@ Figure~\ref{fig:real-lid-comparison} shows the execution stages of the lid-match
 \paragraph{Multi-stage execution and recovery} In Fig.~\ref{fig:real-case-study}, EVA measures the handle and drawer front. It uses the handle midpoint for the grasp and the front-face normal for the pull. After opening the drawer, EVA turns the corn across the opening to fit it inside. When the first closing approach fails, the execution log identifies the waypoint that was not reached. EVA replans the approach and pushes below the handle to close the drawer.
 
 Figure~\ref{fig:real-side-view} shows two other sequences. EVA places the red bowl on the purple bowl before adding the blue bowl. In the cup-hanging task, it guides the handle onto a peg before releasing the cup.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{Figures/EVA_Ablation_Column.pdf}
+    \caption{\textbf{Execution and depth ablations.} Each setting uses 50 Spatial and 50 Goal episodes. VLM calls and times are averages per episode.}
+    \label{fig:ablation}
+\end{figure}
+
+\subsection{Ablation Study}
+Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo~\cite{wen2025foundationstereo} depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average. Spatial/Goal success counts are 40/42 for Sparse, 33/36 for Stepwise, 40/43 for ground-truth depth, and 40/42 for FoundationStereo (50 trials per suite).
 
 \begin{samepage}
 \section{Conclusion}
