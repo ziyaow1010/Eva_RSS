@@ -81,7 +81,7 @@ Our contributions are as follows:
 
 \section{Related Work}
 
-VoxPoser~\cite{huang2023voxposer} grounds language in 3D value maps, and MOKA~\cite{fang2024moka} selects keypoints and waypoints on marked images. CoPa and ReKep~\cite{huang2024copa,huang2025rekep} derive end-effector poses from geometric constraints. GeneralVLA~\cite{ma2026generalvla} uses a 3D path to guide a learned controller, while CaP-X~\cite{fu2026capx} has the agent write code that calls robot primitives and Guava~\cite{liu2026guava} interleaves model decisions with semantic actions. More recently, 3DWay~\cite{huang2026threeway} reconstructs waypoints from multiple views, CaPtain~\cite{fan2026captain} post-trains a coding agent, and Robo3D-VLM~\cite{qi2026robo3d} trains the VLM to reason directly in 3D. EVA uses geometry measured from RGB-D to specify an ordered sequence of key end-effector poses in one planning round, then executes the sequence with local feedback to reduce VLM calls and episode time.
+A central question in VLM manipulation is how to turn high-level reasoning into motions a robot can execute. VoxPoser~\cite{huang2023voxposer} grounds language in 3D value maps, and MOKA~\cite{fang2024moka} selects keypoints and waypoints on marked images to improve the execution accuracy. CoPa and ReKep~\cite{huang2024copa,huang2025rekep} derive end-effector poses from geometric constraints. GeneralVLA~\cite{ma2026generalvla} uses a 3D path to guide a learned controller, while CaP-X~\cite{fu2026capx} has the agent write code that calls robot primitives and Guava~\cite{liu2026guava} interleaves model decisions with semantic actions. More recently, 3DWay~\cite{huang2026threeway} reconstructs waypoints from multiple views, CaPtain~\cite{fan2026captain} post-trains a coding agent, and Robo3D-VLM~\cite{qi2026robo3d} trains the VLM to reason directly in 3D. To our knowledge, EVA is the first to pair explicit metric 3D annotations as input to a VLM with sparse action execution, letting the VLM reason over images and instructions while grounding spatial decisions in measured geometry, improving -task success and efficiency.
 
 \section{Method}
 \label{sec:method}
@@ -125,7 +125,7 @@ The controller moves the end effector through the waypoints in order and applies
 \section{Experiments}
 \label{sec:exp}
 
-\subsection{LIBERO Success Rates}
+\subsection{LIBERO Benchmarks Success Rates}
 EVA solves 89.7\% of 2,000 standard LIBERO~\cite{liu2023libero} episodes with fixed VLM weights and without training on LIBERO demonstrations. Success rates are 93.0\% on Spatial, 96.2\% on Object, 83.8\% on Goal, and 86.0\% on Long.
 
 \begin{table*}[!t]
@@ -154,7 +154,7 @@ EVA solves 89.7\% of 2,000 standard LIBERO~\cite{liu2023libero} episodes with fi
     \end{tabular*}
 \end{table*}
 
-\subsection{Transfer to LIBERO-Plus and LIBERO-PRO}
+% \subsection{Transfer to LIBERO-Plus and LIBERO-PRO}
 Table~\ref{tab:libero-perturbations} compares transfer to LIBERO-Plus and LIBERO-PRO. The published baselines use LIBERO-trained checkpoints and follow their source protocols. EVA uses a stratified LIBERO-Plus subset and weights the four base suites equally within each LIBERO-PRO perturbation.
 
 \subsection{Comparison with VLM Agents}
@@ -218,9 +218,7 @@ EVA succeeds in 2,496 of 3,000 episodes (83.2\%), compared with 1,931 (64.4\%) f
     \end{tabular*}
 \end{table}
 
-\subsection{Efficiency on LIBERO-PRO}
 Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava with Opus~5.5 on the 1,713 paired episodes that both agents solve under their respective budgets (the standard control-step limits for EVA and the native cap for Guava). Episode time is the full elapsed time from start to termination. Control steps are counted through the first successful state, excluding the 10 initial settling steps.
-
 EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 117.2 control steps and 3.8 VLM calls on average. Guava uses 610.8 steps and 12.9 calls. The wall-time advantage holds despite higher VLM request time and token counts for EVA. The within-agent ablation below isolates the effect of executing multiple waypoints between planning calls. Input totals include cache reads and writes. Guava carries the conversation history across calls. EVA starts a fresh Claude Code session per request, which can involve multiple CLI turns that resend system instructions and tool definitions.
 
 \begin{figure*}[!t]
