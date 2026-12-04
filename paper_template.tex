@@ -79,7 +79,11 @@ Our contributions are as follows:
     \item Compared with a state-of-the-art stepwise VLM agent, EVA improves LIBERO-PRO success by 18.8 percentage points and cuts mean episode time by 60\% on scenes both agents solve. On a physical robot, EVA scores higher across all five tasks and cuts mean trial time by 81\%.
 \end{itemize}
 
-\gs{Do we need a related work sec?}
+\section{Related Work}
+
+Guava~\cite{liu2026guava} alternates model decisions with the execution of semantic actions. CaP-X and CaPtain~\cite{fu2026capx,fan2026captain} let agents write programs that call perception and motion primitives. EVA uses measured 3D geometry to specify several ordered end-effector poses per planning round and delegates motion between them to the controller.
+
+MOKA~\cite{fang2024moka} uses marked images and depth to ground keypoints and waypoints. VoxPoser uses 3D value maps, while CoPa and ReKep derive poses from geometric constraints~\cite{huang2023voxposer,huang2024copa,huang2025rekep}. Recent work predicts 3D waypoints from multiple views, uses 3D paths to guide a downstream policy, or trains the VLM to reason in 3D~\cite{huang2026threeway,ma2026generalvla,qi2026robo3d}. EVA queries metric geometry from RGB-D and directly specifies the target poses and their execution order.
 
 \section{Method}
 \label{sec:method}
@@ -124,7 +128,7 @@ The controller moves the end effector through the waypoints in order and applies
 \label{sec:exp}
 
 \subsection{LIBERO Success Rates}
-EVA solves 89.7\% of 2,000 standard LIBERO episodes with fixed VLM weights and without training on LIBERO demonstrations. Success rates are 93.0\% on Spatial, 96.2\% on Object, 83.8\% on Goal, and 86.0\% on Long.
+EVA solves 89.7\% of 2,000 standard LIBERO~\cite{liu2023libero} episodes with fixed VLM weights and without training on LIBERO demonstrations. Success rates are 93.0\% on Spatial, 96.2\% on Object, 83.8\% on Goal, and 86.0\% on Long.
 
 \begin{table*}[!t]
     \centering
@@ -243,7 +247,7 @@ EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 11
 \end{figure}
 
 \subsection{Ablation Study}
-Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average. Spatial/Goal success counts are 40/42 for Sparse, 33/36 for Stepwise, 40/43 for ground-truth depth, and 40/42 for FoundationStereo (50 trials per suite).
+Figure~\ref{fig:ablation} compares execution modes and depth sources. Sparse execution increases task success from 69\% to 82\% and reduces average VLM calls from 10.2 to 4.2 per episode. Average VLM waiting time drops from 254 to 120 seconds, and wall-clock time drops from 338 to 188 seconds, a 44\% reduction. With FoundationStereo~\cite{wen2025foundationstereo} depth, EVA succeeds in 82 of 100 episodes, compared with 83 using ground-truth depth. Stereo depth estimation takes 1.4 seconds per episode on average. Spatial/Goal success counts are 40/42 for Sparse, 33/36 for Stepwise, 40/43 for ground-truth depth, and 40/42 for FoundationStereo (50 trials per suite).
 
 \begin{figure}[!htbp]
     \centering
