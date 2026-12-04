@@ -98,8 +98,7 @@ The VLM can also query points that are not covered by the object table, such as 
 
 Once the relevant geometry is available, the VLM specifies an ordered sequence of waypoints. Each waypoint gives a target position in the robot's base frame, a gripper approach direction, a closing axis, and the desired gripper state after arrival. The approach direction specifies where the fingers point, and the closing axis specifies the direction along which they close. EVA checks the proposed poses against the robot's workspace and reach limits before execution.
 
-For the mug task, the VLM can plan an approach pose clear of the handle, a grasp pose aligned with the handle, and poses for lifting and placing the mug. These poses are specified together in one planning round. A round may include additional VLM calls to request geometry or revise an invalid plan. Once a valid sequence is ready, the controller can execute its motions without asking the VLM to choose each next waypoint.
-\gs{Is giving the figure enough here? Do we need an extra example?}
+Using the measured geometry, the VLM specifies the key end-effector poses and their execution order in one planning round. The round may include additional VLM calls to request geometry or revise an invalid plan. Once the sequence is valid, the controller executes it with local feedback without querying the VLM at each waypoint.
 
 \subsection{Execution and Replanning}
 
@@ -131,7 +130,7 @@ EVA solves 89.7\% of 2,000 standard LIBERO~\cite{liu2023libero} episodes with fi
 \begin{table*}[!t]
     \centering
     \small
-    \caption{\textbf{Transfer to LIBERO-Plus and LIBERO-PRO.} Success rates (\%). Published VLA and WAM checkpoints were trained on standard LIBERO. Results are from Fei et al.~\cite{fei2025liberoplus} (OpenVLA and OpenVLA-OFT on Plus), Xin et al.~\cite{xin2026prismwam} (Fast-WAM, OpenWAM, and PrismWAM), and Zhao et al.~\cite{zhao2026sanarobot} (remaining results). PRO Mean gives equal weight to the four displayed perturbations and excludes environment changes. $^{\dagger}$EVA uses 2,016 stratified Plus episodes and 4,000 PRO episodes. Its PRO rates weight the four base suites equally within each perturbation. The published rows follow their respective evaluation protocols.}
+    \caption{\textbf{Transfer to LIBERO-Plus and LIBERO-PRO.} Success rates (\%). Published VLA and WAM checkpoints were trained on standard LIBERO. Results are from Fei et al.~\cite{fei2025liberoplus}, Xin et al.~\cite{xin2026prismwam}, and Zhao et al.~\cite{zhao2026sanarobot}. PRO Mean gives equal weight to the four displayed perturbations and excludes environment changes. $^{\dagger}$EVA uses 2,016 stratified Plus episodes and 4,000 PRO episodes. Its PRO rates weight the four base suites equally within each perturbation.}
     \label{tab:libero-perturbations}
     \renewcommand{\arraystretch}{0.95}
     \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
@@ -155,7 +154,7 @@ EVA solves 89.7\% of 2,000 standard LIBERO~\cite{liu2023libero} episodes with fi
 \end{table*}
 
 % \subsection{Transfer to LIBERO-Plus and LIBERO-PRO}
-Table~\ref{tab:libero-perturbations} compares transfer to LIBERO-Plus and LIBERO-PRO. The published baselines use LIBERO-trained checkpoints and follow their source protocols. EVA uses a stratified LIBERO-Plus subset and weights the four base suites equally within each LIBERO-PRO perturbation.
+Table~\ref{tab:libero-perturbations} compares zero-shot results when transferring to LIBERO-Plus and LIBERO-PRO. The baselines use LIBERO-trained checkpoints and follow their source protocols. On LIBERO-PRO, EVA achieves the highest reported mean success rate (77.01\%), 8.92 percentage points above the highest baseline, with the largest gains under position and task perturbations. The zero-shot results show the strong generalization of EVA, compared to VLA and WAMs that requires training on large datasets.
 
 \subsection{Comparison with VLM Agents}
 Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on LIBERO-PRO~\cite{zhou2025liberopro}. For the paired Opus~5.5 comparison, both agents use the same 3,000 initial scenes (500 per condition). An episode counts as successful if it satisfies the benchmark goal predicate at any step within the evaluation budget. EVA uses the standard control-step limits of 280 for Object, 300 for Goal, and 220 for Spatial. We score Guava both under its native cap of 25 action decisions and within these same control-step limits.
@@ -219,7 +218,9 @@ EVA succeeds in 2,496 of 3,000 episodes (83.2\%), compared with 1,931 (64.4\%) f
 \end{table}
 
 Table~\ref{tab:libero-pro-efficiency} compares EVA and Guava with Opus~5.5 on the 1,713 paired episodes that both agents solve under their respective budgets (the standard control-step limits for EVA and the native cap for Guava). Episode time is the full elapsed time from start to termination. Control steps are counted through the first successful state, excluding the 10 initial settling steps.
-EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 117.2 control steps and 3.8 VLM calls on average. Guava uses 610.8 steps and 12.9 calls. The wall-time advantage holds despite higher VLM request time and token counts for EVA. The within-agent ablation below isolates the effect of executing multiple waypoints between planning calls. Input totals include cache reads and writes. Guava carries the conversation history across calls. EVA starts a fresh Claude Code session per request, which can involve multiple CLI turns that resend system instructions and tool definitions.
+EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 117.2 control steps and 3.8 VLM calls on average. Guava uses 610.8 steps and 12.9 calls. The wall-time advantage holds despite higher VLM request time and token counts for EVA. The ablation below isolates the effect of executing multiple waypoints between planning calls. 
+
+% Input totals include cache reads and writes. Guava carries the conversation history across calls. EVA starts a fresh Claude Code session per request, which can involve multiple CLI turns that resend system instructions and tool definitions.
 
 \begin{figure*}[!t]
     \centering
