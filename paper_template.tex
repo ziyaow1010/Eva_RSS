@@ -56,6 +56,7 @@ Vision-language models (VLMs) can interpret diverse manipulation instructions, b
 \begin{figure*}[t]
     \centering
     \scalebox{1}[1]{\includegraphics[width=\textwidth]{Figures/EVA_Overview_Revised.pdf}}
+    \vspace{-0.5cm}
     \caption{One planning round of EVA. Given the instruction to place a mug on a saucer, EVA grounds task-relevant points and regions in 3D. The VLM uses the measured geometry to plan how to approach, grasp, lift, and place the mug. The robot controller executes the resulting sequence and returns feedback for the next round.}
     \label{fig:eva-overview}
 \end{figure*}
@@ -97,7 +98,6 @@ The VLM can also query points that are not covered by the object table, such as 
 \subsection{Sparse Action Planning}
 
 Once the relevant geometry is available, the VLM specifies an ordered sequence of waypoints. Each waypoint gives a target position in the robot's base frame, a gripper approach direction, a closing axis, and the desired gripper state after arrival. The approach direction specifies where the fingers point, and the closing axis specifies the direction along which they close. EVA checks the proposed poses against the robot's workspace and reach limits before execution.
-
 Using the measured geometry, the VLM specifies the key end-effector poses and their execution order in one planning round. The round may include additional VLM calls to request geometry or revise an invalid plan. Once the sequence is valid, the controller executes it with local feedback without querying the VLM at each waypoint.
 
 \subsection{Execution and Replanning}
@@ -130,7 +130,7 @@ EVA solves 89.7\% of 2,000 standard LIBERO~\cite{liu2023libero} episodes with fi
 \begin{table*}[!t]
     \centering
     \small
-    \caption{\textbf{Transfer to LIBERO-Plus and LIBERO-PRO.} Success rates (\%). Published VLA and WAM checkpoints were trained on standard LIBERO. Results are from Fei et al.~\cite{fei2025liberoplus}, Xin et al.~\cite{xin2026prismwam}, and Zhao et al.~\cite{zhao2026sanarobot}. PRO Mean gives equal weight to the four displayed perturbations and excludes environment changes. $^{\dagger}$EVA uses 2,016 stratified Plus episodes and 4,000 PRO episodes. Its PRO rates weight the four base suites equally within each perturbation.}
+    \caption{\textbf{Transfer to LIBERO-Plus and LIBERO-PRO.} Success rates (\%). Published VLA and WAM checkpoints were trained on standard LIBERO. Results are from Fei et al.~\cite{fei2025liberoplus}, Xin et al.~\cite{xin2026prismwam}, and Zhao et al.~\cite{zhao2026sanarobot}. PRO Mean gives equal weight to the four displayed perturbations and excludes environment changes. $^{\dagger}$EVA uses 2,016 stratified Plus episodes and 4,000 PRO episodes.}
     \label{tab:libero-perturbations}
     \renewcommand{\arraystretch}{0.95}
     \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
@@ -146,18 +146,18 @@ EVA solves 89.7\% of 2,000 standard LIBERO~\cite{liu2023libero} episodes with fi
         Cosmos Policy~\cite{kim2026cosmospolicy} & WAM & 82.20 & -- & -- & -- & -- & -- \\
         OpenWAM-$\alpha$~\cite{wang2026openwam} & WAM & 68.79 & 84.45 & 26.10 & 95.95 & 25.25 & 57.94 \\
         PrismWAM~\cite{xin2026prismwam} & WAM & 79.44 & 88.65 & 6.55 & 98.55 & 23.45 & 54.30 \\
-        SANA-Robot-AR~\cite{zhao2026sanarobot} & WAM & 94.00 & 88.95 & 47.65 & 98.10 & 37.65 & 68.09 \\
+        SANA-Robot-AR~\cite{zhao2026sanarobot} & WAM & \textbf{94.00} & 88.95 & 47.65 & 98.10 & 37.65 & 68.09 \\
         \midrule
-        \textbf{EVA}$^{\dagger}$ & VLM agent & 77.38 & 72.50 & 73.65 & 82.75 & 79.15 & 77.01 \\
+        \textbf{EVA}$^{\dagger}$ & VLM agent & 77.38 & 72.50 & 73.65 & 82.75 & 79.15 & \textbf{77.01} \\
         \bottomrule
     \end{tabular*}
 \end{table*}
 
 % \subsection{Transfer to LIBERO-Plus and LIBERO-PRO}
-Table~\ref{tab:libero-perturbations} compares zero-shot results when transferring to LIBERO-Plus and LIBERO-PRO. The baselines use LIBERO-trained checkpoints and follow their source protocols. On LIBERO-PRO, EVA achieves the highest reported mean success rate (77.01\%), 8.92 percentage points above the highest baseline, with the largest gains under position and task perturbations. The zero-shot results show the strong generalization of EVA, compared to VLA and WAMs that requires training on large datasets.
+Table~\ref{tab:libero-perturbations} compares zero-shot results when transferring to LIBERO-Plus~\cite{fei2025liberoplus} and LIBERO-PRO~\cite{zhou2025liberopro}. The baselines use LIBERO-trained checkpoints and follow their source protocols. On LIBERO-PRO, EVA achieves the highest reported mean success rate (77.01\%), 8.92 percentage points above the highest baseline, with the largest gains under position and task perturbations. The zero-shot results show the strong generalization of EVA, compared to VLA and WAMs that requires training on large datasets.
 
 \subsection{Comparison with VLM Agents}
-Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on LIBERO-PRO~\cite{zhou2025liberopro}. For the paired Opus~5.5 comparison, both agents use the same 3,000 initial scenes (500 per condition). An episode counts as successful if it satisfies the benchmark goal predicate at any step within the evaluation budget. EVA uses the standard control-step limits of 280 for Object, 300 for Goal, and 220 for Spatial. We score Guava both under its native cap of 25 action decisions and within these same control-step limits.
+Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on LIBERO-PRO. For the paired Opus~5.5 comparison, both agents use the same 3,000 initial scenes (500 per condition). An episode counts as successful if it satisfies the benchmark goal predicate at any step within the evaluation budget. EVA uses the standard control-step limits of 280 for Object, 300 for Goal, and 220 for Spatial. We score Guava both under its native cap of 25 action decisions and within these same control-step limits.
 
 \begin{table*}[!b]
     \centering
@@ -181,7 +181,7 @@ Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on L
         & Opus 5.5 & Matched & 0.0 & 0.2 & 0.0 & 0.1 & 0.0 & 0.4 & 0.0 & 0.1 \\
         \midrule
         \textbf{EVA} & Qwen3.5-4B & Matched & 70.4 & 32.4 & 54.4 & 52.4 & 71.4 & 33.4 & 65.2 & 56.7 \\
-        & Opus 5.5 & Matched & 91.6 & 71.4 & 72.6 & 78.5 & 98.2 & 80.0 & 85.4 & 87.9 \\
+        & Opus 5.5 & Matched & 91.6 & 71.4 & 72.6 & 78.5 & 98.2 & 80.0 & 85.4 & \textbf{87.9} \\
         \bottomrule
     \end{tabular*}
 \end{table*}
@@ -232,6 +232,7 @@ EVA reduces mean episode time from 350.2~s to 139.9~s ($2.50\times$) and uses 11
 \begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{Figures/EVA_real_side.pdf}
+    \vspace{-0.7cm}
     \caption{\textbf{Side-view rollouts of bowl stacking (top) and cup hanging (bottom).} Numbered stops from the execution log are overlaid on the initial observation, followed by side-view frames in time order.}
     \label{fig:real-side-view}
 \end{figure*}
@@ -250,7 +251,7 @@ We use a UFACTORY xArm 850 with a parallel-jaw gripper and two Intel RealSense D
 
 Figure~\ref{fig:real-lid-comparison} shows the execution stages of the lid-matching rollouts. EVA plans the three transfers together and caps all three cups in 87.19~s using three VLM calls. Guava repeatedly interleaves perception, inference, and execution. It reaches its 25-call limit after 203.45~s with no cup capped.
 
-\paragraph{Multi-stage execution and recovery} In Fig.~\ref{fig:real-case-study}, EVA measures the handle and drawer front. It uses the handle midpoint for the grasp and the front-face normal for the pull. After opening the drawer, EVA turns the corn across the opening to fit it inside. When the first closing approach fails, the execution log identifies the waypoint that was not reached. EVA replans the approach and pushes below the handle to close the drawer.
+\textbf{Multi-stage execution and recovery} In Fig.~\ref{fig:real-case-study}, EVA measures the handle and drawer front. It uses the handle midpoint for the grasp and the front-face normal for the pull. After opening the drawer, EVA turns the corn across the opening to fit it inside. When the first closing approach fails, the execution log identifies the waypoint that was not reached. EVA replans the approach and pushes below the handle to close the drawer.
 
 Figure~\ref{fig:real-side-view} shows two other sequences. EVA places the red bowl on the purple bowl before adding the blue bowl. In the cup-hanging task, it guides the handle onto a peg before releasing the cup.
 
@@ -273,7 +274,7 @@ EVA combines metric 3D grounding, sparse action planning, and feedback-based con
 \end{samepage}
 
 \clearpage
-\bibliographystyle{plainnat}
+\bibliographystyle{plain}
 \bibliography{references}
 
 \end{document}
