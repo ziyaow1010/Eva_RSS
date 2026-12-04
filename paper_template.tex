@@ -162,7 +162,7 @@ Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on L
 \begin{table*}[!b]
     \centering
     \small
-    \caption{\textbf{VLM agents on LIBERO-PRO.} Success rates (\%). O, G, and S denote Object, Goal, and Spatial. Published rows use the source papers' protocols. Matched results use 50 trials per task and the standard suite-specific control-step limits. Native cap uses Guava's limit of 25 action decisions. The CaP-Agent0 overall rate averages the six values in its appendix.}
+    \caption{\textbf{VLM agents on LIBERO-PRO.} Success rates (\%). O, G, and S denote Object, Goal, and Spatial. Published rows use the source papers' protocols. Matched results use 50 trials per task and the standard suite-specific control-step limits. Native cap uses Guava's limit of 25 action decisions. CaP-Agent0 uses 3,000 episodes. CaPtain uses final-state success over 600 episodes.}
     \label{tab:libero-pro}
     \renewcommand{\arraystretch}{0.95}
     \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrrrrrr@{}}
@@ -171,8 +171,8 @@ Table~\ref{tab:libero-pro} compares EVA with Guava, CaP-Agent0, and CaPtain on L
         \cmidrule(lr){4-7}\cmidrule(l){8-11}
         Agent & Backbone & Evaluation & O & G & S & Mean & O & G & S & Mean \\
         \midrule
-        CaP-Agent0~\cite{fu2026capx} & Original setup & Published & \multicolumn{8}{c}{18.0 overall (3,000 episodes)} \\
-        CaPtain~\cite{fan2026captain} & CaPtain-4B & Published & \multicolumn{8}{c}{78.5 overall (600 episodes, final-state success)} \\
+        CaP-Agent0~\cite{fu2026capx} & Original setup & Published & 21.8 & 25.6 & 11.8 & 19.7 & 18.2 & 16.8 & 14.0 & 16.3 \\
+        CaPtain~\cite{fan2026captain} & CaPtain-4B & Published & 100.0 & 54.0 & 89.0 & 81.0 & 98.0 & 40.0 & 90.0 & 76.0 \\
         \midrule
         Guava~\cite{liu2026guava} & Guava-4B & Published & 60.0 & 39.0 & 25.0 & 41.0 & 60.0 & 38.0 & 26.0 & 41.0 \\
         & Qwen3.5-4B & Published & 13.0 & 3.0 & 0.0 & 6.0 & 10.0 & 0.0 & 0.0 & 3.0 \\
